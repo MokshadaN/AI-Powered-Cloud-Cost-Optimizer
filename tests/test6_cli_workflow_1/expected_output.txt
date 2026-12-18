@@ -1,0 +1,7 @@
+{
+  "expected_output_substrings": [
+    "Project: Telemedicine Consultation App",
+    "WITHIN BUDGET",
+    "Clinic Optimization 1"
+  ]
+}

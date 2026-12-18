@@ -1,0 +1,9 @@
+{
+  "total_monthly_cost": 25000.0,
+  "budget": 20000.0,
+  "budget_variance": 5000.0,
+  "is_over_budget": true,
+  "high_cost_services": [
+    "Compute"
+  ]
+}

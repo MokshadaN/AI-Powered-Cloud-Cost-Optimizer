@@ -1,0 +1,4 @@
+We are building an online learning platform with video lectures, quizzes, and student analytics.
+Monthly budget: 40000 INR.
+Tech stack: Django backend, React frontend, PostgreSQL, object storage, CDN, and APM monitoring.
+Non-functional requirements: cost efficiency, scalability, high uptime.

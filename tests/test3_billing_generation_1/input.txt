@@ -1,0 +1,4 @@
+We need a multi-tenant SaaS analytics dashboard for 25,000 monthly users.
+Monthly budget: 35000 INR.
+Tech stack: FastAPI backend, React frontend, PostgreSQL database, Redis cache, S3-compatible object storage, CDN, and centralized monitoring.
+Non-functional requirements: high availability, cost efficiency, observability.

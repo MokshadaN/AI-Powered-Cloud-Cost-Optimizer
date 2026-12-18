@@ -1,0 +1,4 @@
+We are launching a telemedicine consultation app for clinics.
+Monthly budget: 60000 INR.
+Tech stack: FastAPI backend, React frontend, PostgreSQL, encrypted object storage, video relay networking, and uptime monitoring.
+Non-functional requirements: reliability, security, cost optimization.

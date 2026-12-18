@@ -1,6 +1,7 @@
 import json
+from collections.abc import Sequence
 
-from app.validators.schemas import ProjectProfile
+from app.validators.schemas import BillingRecord, CostAnalysis, ProjectProfile
 
 PROFILE_SYSTEM_PROMPT = """You extract structured cloud project requirements from plain-English descriptions.
 Return only a single valid JSON object with no markdown fences, no commentary, and no extra fields.
@@ -46,6 +47,33 @@ Rules:
 - Use the same YYYY-MM billing month across records (for example 2025-01).
 - Output raw JSON array only."""
 
+RECOMMENDATION_SYSTEM_PROMPT = """You are a multi-cloud FinOps engineer generating practical cloud cost optimization recommendations.
+Return only a single valid JSON array of 6 to 10 objects with no markdown fences, no commentary, and no extra fields.
+
+Each object must match this exact schema:
+{
+  "title": "string",
+  "service": "string, matching a service from the cost analysis",
+  "current_cost": 0.0,
+  "potential_savings": 0.0,
+  "recommendation_type": "right_sizing | free_tier | open_source | optimization | alternative_provider | architecture",
+  "description": "string",
+  "implementation_effort": "low | medium | high",
+  "risk_level": "low | medium | high",
+  "steps": ["string"],
+  "cloud_providers": ["AWS | Azure | GCP | Open Source"]
+}
+
+Rules:
+- Output between 6 and 10 recommendations.
+- Cover multiple recommendation types including right_sizing, free_tier, open_source, optimization, alternative_provider, and architecture.
+- Consider AWS, Azure, GCP, and open-source/free-tier alternatives.
+- potential_savings must never exceed current_cost, and both must be non-negative numbers.
+- implementation_effort and risk_level must be lowercase: "low", "medium", or "high".
+- steps and cloud_providers must each contain at least one non-empty string.
+- Treat potential_savings as realistic estimates, never guaranteed savings.
+- Output raw JSON array only."""
+
 
 def build_profile_extraction_messages(project_description: str) -> list[dict[str, str]]:
     return [
@@ -60,19 +88,70 @@ def build_profile_extraction_messages(project_description: str) -> list[dict[str
     ]
 
 
+PROVIDER_BILLING_GUIDANCE: dict[str, str] = {
+    "cloud-agnostic": (
+        "Use cloud-agnostic service names (Compute, Database, Storage, Networking, Monitoring) "
+        "and vendor-neutral regions such as india-west or ap-south-1."
+    ),
+    "aws": (
+        "Use AWS services (such as EC2, Lambda, RDS, S3, CloudFront, ALB, CloudWatch) "
+        "and AWS regions such as ap-south-1 while covering Compute, Database, Storage, Networking, and Monitoring."
+    ),
+    "azure": (
+        "Use Microsoft Azure services (such as Azure VM, Azure App Service, Azure Database for PostgreSQL, "
+        "Azure Blob Storage, Azure Load Balancer, Azure Monitor) and Azure regions such as centralindia "
+        "while covering Compute, Database, Storage, Networking, and Monitoring."
+    ),
+    "gcp": (
+        "Use Google Cloud services (such as Compute Engine, Cloud Run, Cloud SQL, Cloud Storage, "
+        "Cloud Load Balancing, Cloud CDN, Cloud Monitoring) and GCP regions such as asia-south1 "
+        "while covering Compute, Database, Storage, Networking, and Monitoring."
+    ),
+}
+
+
 def build_billing_generation_messages(
     profile: ProjectProfile,
     *,
     billing_month: str = "2025-01",
+    cloud_provider: str = "cloud-agnostic",
 ) -> list[dict[str, str]]:
     profile_json = json.dumps(profile.model_dump(), indent=2, ensure_ascii=False)
+    guidance = PROVIDER_BILLING_GUIDANCE.get(
+        cloud_provider.strip().lower(),
+        PROVIDER_BILLING_GUIDANCE["cloud-agnostic"],
+    )
     return [
         {"role": "system", "content": BILLING_SYSTEM_PROMPT},
         {
             "role": "user",
             "content": (
                 f"Generate 12 to 20 synthetic cloud billing records for month {billing_month} "
-                f"based on this project profile:\n\n{profile_json}"
+                f"(target mode: {cloud_provider}). {guidance}\n\n"
+                f"Project profile:\n{profile_json}"
+            ),
+        },
+    ]
+
+
+def build_recommendation_messages(
+    profile: ProjectProfile,
+    analysis: CostAnalysis,
+    records: Sequence[BillingRecord],
+) -> list[dict[str, str]]:
+    context = {
+        "project_profile": profile.model_dump(),
+        "cost_analysis": analysis.model_dump(),
+        "billing_records": [record.model_dump() for record in records],
+    }
+    context_json = json.dumps(context, indent=2, ensure_ascii=False)
+    return [
+        {"role": "system", "content": RECOMMENDATION_SYSTEM_PROMPT},
+        {
+            "role": "user",
+            "content": (
+                "Generate 6 to 10 actionable multi-cloud cost optimization recommendations "
+                f"for the following project, cost analysis, and billing records:\n\n{context_json}"
             ),
         },
     ]

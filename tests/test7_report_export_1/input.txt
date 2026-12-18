@@ -1,0 +1,3 @@
+We are building a fintech expense tracker API for small businesses.
+Monthly budget: 25000 INR.
+Tech stack: Go backend, PostgreSQL database, object storage for receipts, API gateway networking, and Prometheus monitoring.

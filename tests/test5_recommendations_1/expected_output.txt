@@ -1,0 +1,11 @@
+{
+  "min_recommendations": 6,
+  "max_recommendations": 10,
+  "required_providers": [
+    "AWS",
+    "Azure",
+    "GCP",
+    "Open Source"
+  ],
+  "savings_not_guaranteed": true
+}

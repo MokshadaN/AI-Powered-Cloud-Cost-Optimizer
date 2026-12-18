@@ -1,0 +1,5 @@
+{
+  "project_name": "Fintech Expense Tracker",
+  "total_monthly_cost": 30000.0,
+  "txt_contains": "Fintech Saving 1"
+}

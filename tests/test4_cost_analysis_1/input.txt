@@ -1,0 +1,3 @@
+We are building an internal video transcoding portal with heavy compute workloads.
+Monthly budget: 20000 INR.
+Tech stack: Python workers, PostgreSQL, object storage, CDN, and log monitoring.

@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 
+import httpx
 import pytest
 
 from app.config import Settings
@@ -118,9 +119,60 @@ def test_extract_project_profile_propagates_llm_client_error(tmp_path: Path) -> 
 
 def test_llm_client_requires_api_key(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("LLM_API_KEY", raising=False)
-    settings = Settings(_env_file=None, LLM_API_KEY="")
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    settings = Settings(
+        _env_file=None,
+        LLM_API_KEY="",
+        GEMINI_API_KEY="",
+        GROQ_API_KEY="",
+    )
     with pytest.raises(ValueError, match="LLM API key is missing"):
         LLMClient(settings=settings)
+
+
+def test_llm_client_formats_http_error_string(monkeypatch: pytest.MonkeyPatch) -> None:
+    def fake_post(*args: object, **kwargs: object) -> httpx.Response:
+        return httpx.Response(
+            402,
+            json={"error": "Purchase pre-paid credits to continue."},
+        )
+
+    monkeypatch.setattr(httpx.Client, "post", fake_post)
+    settings = Settings(_env_file=None, LLM_API_KEY="test-key", LLM_MAX_RETRIES=0)
+    client = LLMClient(settings=settings)
+
+    with pytest.raises(LLMClientError, match="HTTP 402.*Purchase pre-paid credits"):
+        client.complete([{"role": "user", "content": "hi"}])
+
+
+def test_llm_client_falls_back_from_gemini_to_groq(monkeypatch: pytest.MonkeyPatch) -> None:
+    called_urls: list[str] = []
+
+    def fake_post(self: httpx.Client, url: str, **kwargs: object) -> httpx.Response:
+        called_urls.append(url)
+        if "generativelanguage.googleapis.com" in url:
+            return httpx.Response(429, json={"error": {"message": "Quota exceeded"}})
+        return httpx.Response(
+            200,
+            json={"choices": [{"message": {"content": '{"ok": true}'}}]},
+        )
+
+    monkeypatch.setattr(httpx.Client, "post", fake_post)
+    settings = Settings(
+        _env_file=None,
+        GEMINI_API_KEY="gem-key",
+        GROQ_API_KEY="groq-key",
+        LLM_MAX_RETRIES=0,
+    )
+    client = LLMClient(settings=settings)
+
+    result = client.complete([{"role": "user", "content": "hi"}])
+
+    assert result == '{"ok": true}'
+    assert len(called_urls) == 2
+    assert "generativelanguage.googleapis.com" in called_urls[0]
+    assert "api.groq.com" in called_urls[1]
 
 
 def test_parse_json_response_rejects_non_json() -> None:

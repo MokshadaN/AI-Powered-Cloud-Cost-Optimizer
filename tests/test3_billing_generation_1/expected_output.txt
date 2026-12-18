@@ -1,0 +1,11 @@
+{
+  "min_records": 12,
+  "max_records": 20,
+  "required_categories": [
+    "Compute",
+    "Database",
+    "Storage",
+    "Networking",
+    "Monitoring"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "expected_errors": [
+    "ProfileExtractionError",
+    "BillingGenerationError",
+    "CostAnalysisError",
+    "RecommendationError",
+    "ValueError"
+  ]
+}

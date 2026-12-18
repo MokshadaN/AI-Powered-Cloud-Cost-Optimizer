@@ -1,0 +1,210 @@
+{
+  "project_name": "Food Delivery App",
+  "analysis": {
+    "total_monthly_cost": 40000.0,
+    "budget": 50000.0,
+    "budget_variance": -10000.0,
+    "service_costs": {
+      "Compute": 16300.0,
+      "Database": 13000.0,
+      "Networking": 4900.0,
+      "Monitoring": 4300.0,
+      "Storage": 1500.0
+    },
+    "high_cost_services": {
+      "Compute": 16300.0,
+      "Database": 13000.0
+    },
+    "is_over_budget": false
+  },
+  "recommendations": [
+    {
+      "title": "Convert on-demand compute instances to Reserved Instances",
+      "service": "Compute",
+      "current_cost": 13000.0,
+      "potential_savings": 3900.0,
+      "recommendation_type": "right_sizing",
+      "description": "Switch the two always-on backend EC2 instances from on-demand to 1-year Reserved Instances (or Savings Plans) to capture up-to-30% discount while preserving performance.",
+      "implementation_effort": "medium",
+      "risk_level": "low",
+      "steps": [
+        "Identify instance types and regions",
+        "Purchase matching 1-year Reserved Instances or Savings Plans",
+        "Validate instance compatibility",
+        "Monitor billing after change"
+      ],
+      "cloud_providers": [
+        "AWS"
+      ]
+    },
+    {
+      "title": "Leverage AWS Free Tier for staging environment",
+      "service": "Compute",
+      "current_cost": 1500.0,
+      "potential_savings": 1500.0,
+      "recommendation_type": "free_tier",
+      "description": "Move the low-utilisation staging server to the AWS Free Tier t2.micro (or equivalent) which is free for 750 hours per month.",
+      "implementation_effort": "low",
+      "risk_level": "low",
+      "steps": [
+        "Stop the current staging EC2 instance",
+        "Launch a t2.micro in the same VPC",
+        "Migrate test code and data",
+        "Terminate the old instance"
+      ],
+      "cloud_providers": [
+        "AWS"
+      ]
+    },
+    {
+      "title": "Replace managed PostgreSQL with self-managed PostgreSQL on EC2",
+      "service": "Database",
+      "current_cost": 13000.0,
+      "potential_savings": 2600.0,
+      "recommendation_type": "open_source",
+      "description": "Run PostgreSQL on EC2 using the same open-source engine, eliminating managed-service markup while retaining full control.",
+      "implementation_effort": "high",
+      "risk_level": "medium",
+      "steps": [
+        "Provision EC2 instances sized for DB workload",
+        "Install and configure PostgreSQL",
+        "Migrate data from RDS using pg_dump/restore",
+        "Set up automated backups and monitoring",
+        "Decommission RDS instances"
+      ],
+      "cloud_providers": [
+        "AWS",
+        "Open Source"
+      ]
+    },
+    {
+      "title": "Enable S3 lifecycle policies and Intelligent-Tiering",
+      "service": "Storage",
+      "current_cost": 1500.0,
+      "potential_savings": 450.0,
+      "recommendation_type": "optimization",
+      "description": "Automatically move older, infrequently accessed images and backups to cheaper storage classes, reducing monthly storage spend.",
+      "implementation_effort": "low",
+      "risk_level": "low",
+      "steps": [
+        "Create lifecycle rule for objects >30 days",
+        "Enable Intelligent-Tiering on the buckets",
+        "Validate data accessibility",
+        "Monitor storage cost monthly"
+      ],
+      "cloud_providers": [
+        "AWS"
+      ]
+    },
+    {
+      "title": "Migrate outbound traffic to CloudFront CDN to cut NAT egress costs",
+      "service": "Networking",
+      "current_cost": 4900.0,
+      "potential_savings": 1225.0,
+      "recommendation_type": "alternative_provider",
+      "description": "Serve static assets and API responses via CloudFront (or Azure CDN) which caches content at edge locations, reducing data transfer from the NAT gateway.",
+      "implementation_effort": "medium",
+      "risk_level": "medium",
+      "steps": [
+        "Create CloudFront distribution pointing to ALB",
+        "Update DNS to route through CDN",
+        "Configure cache behaviours for API endpoints",
+        "Measure egress reduction",
+        "Adjust TTLs as needed"
+      ],
+      "cloud_providers": [
+        "AWS",
+        "Azure"
+      ]
+    },
+    {
+      "title": "Adopt open-source Prometheus + Grafana for monitoring",
+      "service": "Monitoring",
+      "current_cost": 4300.0,
+      "potential_savings": 1720.0,
+      "recommendation_type": "open_source",
+      "description": "Replace the paid monitoring SaaS with self-hosted Prometheus for metrics and Grafana for dashboards, keeping alerting capabilities.",
+      "implementation_effort": "high",
+      "risk_level": "medium",
+      "steps": [
+        "Provision EC2 or Kubernetes nodes for Prometheus/Grafana",
+        "Scrape Node.js and infrastructure metrics",
+        "Migrate existing alerts",
+        "Decommission paid monitoring service",
+        "Train team on new dashboards"
+      ],
+      "cloud_providers": [
+        "AWS",
+        "Open Source"
+      ]
+    },
+    {
+      "title": "Downsize or eliminate read replica for analytics",
+      "service": "Database",
+      "current_cost": 3500.0,
+      "potential_savings": 1750.0,
+      "recommendation_type": "right_sizing",
+      "description": "The analytics workload is light; replace the always-on read replica with on-demand Aurora Serverless v2 or schedule it during peak hours.",
+      "implementation_effort": "medium",
+      "risk_level": "low",
+      "steps": [
+        "Analyze replica utilization",
+        "Create Aurora Serverless v2 cluster",
+        "Configure read-only endpoint for analytics",
+        "Schedule scaling policies",
+        "Delete the RDS replica"
+      ],
+      "cloud_providers": [
+        "AWS"
+      ]
+    },
+    {
+      "title": "Apply Savings Plans across all compute workloads",
+      "service": "Compute",
+      "current_cost": 16300.0,
+      "potential_savings": 3260.0,
+      "recommendation_type": "optimization",
+      "description": "Purchase Compute Savings Plans covering the baseline usage of all EC2 instances to obtain a consistent discount without changing instance types.",
+      "implementation_effort": "low",
+      "risk_level": "low",
+      "steps": [
+        "Calculate average monthly compute spend",
+        "Select appropriate Savings Plan (e.g., 1-year No-Upfront)",
+        "Commit to the plan via AWS console",
+        "Verify billing reflects discount"
+      ],
+      "cloud_providers": [
+        "AWS"
+      ]
+    },
+    {
+      "title": "Migrate background job processing to serverless functions",
+      "service": "Compute",
+      "current_cost": 6500.0,
+      "potential_savings": 3900.0,
+      "recommendation_type": "architecture",
+      "description": "Replace the always-on worker EC2 instance with AWS Lambda (or Azure Functions) triggered by SQS/EventBridge, paying only per execution.",
+      "implementation_effort": "medium",
+      "risk_level": "medium",
+      "steps": [
+        "Identify job types and runtime requirements",
+        "Create Lambda functions and package code",
+        "Set up SQS queue or EventBridge rules",
+        "Migrate job dispatch logic",
+        "Monitor latency and cost"
+      ],
+      "cloud_providers": [
+        "AWS",
+        "Azure",
+        "GCP"
+      ]
+    }
+  ],
+  "summary": {
+    "total_potential_savings": 20305.0,
+    "savings_percentage": 50.76,
+    "recommendations_count": 9,
+    "high_impact_recommendations": 0,
+    "savings_disclaimer": "Potential savings are estimates, not guaranteed reductions."
+  }
+}

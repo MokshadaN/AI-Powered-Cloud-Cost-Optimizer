@@ -12,13 +12,97 @@ DEFAULT_PROFILE_PATH = Path("data/project_profile.json")
 DEFAULT_BILLING_PATH = Path("data/mock_billing.json")
 
 REQUIRED_CATEGORIES = ("Compute", "Database", "Storage", "Networking", "Monitoring")
+SUPPORTED_BILLING_PROVIDERS = ("cloud-agnostic", "aws", "azure", "gcp")
 
 CATEGORY_ALIASES: dict[str, tuple[str, ...]] = {
-    "Compute": ("compute", "ec2", "vm", "lambda", "functions", "container", "ecs", "eks", "kubernetes", "app service"),
-    "Database": ("database", "db", "rds", "postgres", "postgresql", "mysql", "mongo", "mongodb", "redis", "dynamodb", "sql"),
-    "Storage": ("storage", "s3", "blob", "bucket", "object storage", "efs", "disk", "volume", "backup"),
-    "Networking": ("networking", "network", "vpc", "cdn", "cloudfront", "load balancer", "alb", "elb", "dns", "route 53", "gateway", "egress", "bandwidth", "proxy"),
-    "Monitoring": ("monitoring", "monitor", "logging", "logs", "cloudwatch", "metrics", "observability", "alert", "tracing", "telemetry"),
+    "Compute": (
+        "compute",
+        "ec2",
+        "vm",
+        "azure vm",
+        "app service",
+        "azure functions",
+        "compute engine",
+        "cloud run",
+        "cloud functions",
+        "lambda",
+        "functions",
+        "container",
+        "ecs",
+        "eks",
+        "aks",
+        "gke",
+        "kubernetes",
+    ),
+    "Database": (
+        "database",
+        "db",
+        "rds",
+        "azure sql",
+        "cosmos",
+        "cloud sql",
+        "firestore",
+        "postgres",
+        "postgresql",
+        "mysql",
+        "mongo",
+        "mongodb",
+        "redis",
+        "dynamodb",
+        "sql",
+    ),
+    "Storage": (
+        "storage",
+        "s3",
+        "blob",
+        "blob storage",
+        "azure files",
+        "cloud storage",
+        "bucket",
+        "object storage",
+        "efs",
+        "disk",
+        "volume",
+        "backup",
+    ),
+    "Networking": (
+        "networking",
+        "network",
+        "vpc",
+        "vnet",
+        "virtual network",
+        "cdn",
+        "cloudfront",
+        "azure cdn",
+        "cloud cdn",
+        "load balancer",
+        "load balancing",
+        "alb",
+        "elb",
+        "dns",
+        "route 53",
+        "cloud dns",
+        "gateway",
+        "egress",
+        "bandwidth",
+        "proxy",
+    ),
+    "Monitoring": (
+        "monitoring",
+        "monitor",
+        "azure monitor",
+        "application insights",
+        "cloud monitoring",
+        "cloud logging",
+        "logging",
+        "logs",
+        "cloudwatch",
+        "metrics",
+        "observability",
+        "alert",
+        "tracing",
+        "telemetry",
+    ),
 }
 
 
@@ -77,8 +161,16 @@ def generate_mock_billing(
     client: LLMClient | None = None,
     *,
     billing_month: str = "2025-01",
+    cloud_provider: str = "cloud-agnostic",
     max_validation_retries: int = 1,
 ) -> list[BillingRecord]:
+    normalized_provider = cloud_provider.strip().lower()
+    if normalized_provider not in SUPPORTED_BILLING_PROVIDERS:
+        supported = ", ".join(SUPPORTED_BILLING_PROVIDERS)
+        raise BillingGenerationError(
+            f"Unsupported cloud provider '{cloud_provider}'. Choose from: {supported}."
+        )
+
     try:
         profile_data = read_json_file(profile_path)
         profile = ProjectProfile.model_validate(profile_data)
@@ -90,7 +182,11 @@ def generate_mock_billing(
     except ValueError as exc:
         raise BillingGenerationError(str(exc)) from exc
 
-    conversation = build_billing_generation_messages(profile, billing_month=billing_month)
+    conversation = build_billing_generation_messages(
+        profile,
+        billing_month=billing_month,
+        cloud_provider=normalized_provider,
+    )
     last_error: Exception | None = None
 
     for attempt in range(max_validation_retries + 1):
