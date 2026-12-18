@@ -46,7 +46,7 @@ class LLMClient:
         messages: Sequence[dict[str, str]],
         *,
         temperature: float = 0.1,
-        max_tokens: int = 1800,
+        max_tokens: int = 3000,
     ) -> str:
         try:
             response: Any = self._client.chat.completions.create(
@@ -74,7 +74,7 @@ class LLMClient:
         messages: Sequence[dict[str, str]],
         *,
         temperature: float = 0.1,
-        max_tokens: int = 1800,
+        max_tokens: int = 3000,
         json_retries: int = 1,
     ) -> Any:
         conversation = list(messages)
