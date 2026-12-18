@@ -1,0 +1,12 @@
+.env
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.py[cod]
+.DS_Store
+.idea/
+.vscode/
+OpenText Pre-boarding Training Material - Group A - FY27.pdf
