@@ -1,0 +1,143 @@
+import json
+from pathlib import Path
+
+import pytest
+
+from app.config import Settings
+from app.llm.client import LLMClient, LLMClientError, parse_json_response
+from app.services.profile_extractor import (
+    ProfileExtractionError,
+    extract_project_profile,
+    save_project_description,
+)
+from app.utils.file_handler import read_json_file, read_text_file, write_json_file
+from app.validators.schemas import ProjectProfile
+
+
+class FakeLLMClient:
+    def __init__(self, responses: list[str | Exception]) -> None:
+        self._responses = list(responses)
+        self.calls: list[list[dict[str, str]]] = []
+
+    def complete(self, messages: list[dict[str, str]]) -> str:
+        self.calls.append(messages)
+        item = self._responses.pop(0)
+        if isinstance(item, Exception):
+            raise item
+        return item
+
+
+def test_save_project_description_writes_file(tmp_path: Path) -> None:
+    target = tmp_path / "data" / "project_description.txt"
+    saved = save_project_description("  Build a food delivery app.  ", target)
+    assert saved == target
+    assert target.read_text(encoding="utf-8") == "Build a food delivery app.\n"
+
+
+def test_save_project_description_rejects_blank_input(tmp_path: Path) -> None:
+    with pytest.raises(ProfileExtractionError):
+        save_project_description("   \n\t ", tmp_path / "project_description.txt")
+
+
+def test_extract_project_profile_writes_valid_json(tmp_path: Path) -> None:
+    desc_path = tmp_path / "project_description.txt"
+    profile_path = tmp_path / "project_profile.json"
+    save_project_description("Food delivery app with Node.js and PostgreSQL, budget 50000 INR.", desc_path)
+
+    payload = {
+        "name": "Food Delivery App",
+        "budget_inr_per_month": 50000,
+        "description": "A scalable food delivery platform.",
+        "tech_stack": {"backend": "Node.js", "database": "PostgreSQL"},
+        "non_functional_requirements": ["Scalability", "Cost efficiency"],
+    }
+    client = FakeLLMClient([f"```json\n{json.dumps(payload)}\n```"])
+
+    profile = extract_project_profile(desc_path, profile_path, client=client)
+
+    assert isinstance(profile, ProjectProfile)
+    assert profile.name == "Food Delivery App"
+    assert profile.budget_inr_per_month == 50000
+    assert read_json_file(profile_path) == payload
+
+
+def test_extract_project_profile_retries_on_invalid_json_then_succeeds(tmp_path: Path) -> None:
+    desc_path = tmp_path / "project_description.txt"
+    profile_path = tmp_path / "project_profile.json"
+    save_project_description("Simple analytics app, budget 3000 INR.", desc_path)
+
+    valid_json = json.dumps(
+        {
+            "name": "Analytics App",
+            "budget_inr_per_month": 3000,
+            "description": "Simple analytics app.",
+            "tech_stack": {"backend": "Python"},
+            "non_functional_requirements": [],
+        }
+    )
+    client = FakeLLMClient(["not valid json", valid_json])
+
+    profile = extract_project_profile(desc_path, profile_path, client=client)
+
+    assert profile.name == "Analytics App"
+    assert len(client.calls) == 2
+
+
+def test_extract_project_profile_fails_on_missing_description(tmp_path: Path) -> None:
+    with pytest.raises(ProfileExtractionError):
+        extract_project_profile(
+            tmp_path / "missing.txt",
+            tmp_path / "project_profile.json",
+            client=FakeLLMClient([]),
+        )
+
+
+def test_extract_project_profile_fails_gracefully_on_invalid_llm_output(tmp_path: Path) -> None:
+    desc_path = tmp_path / "project_description.txt"
+    profile_path = tmp_path / "project_profile.json"
+    save_project_description("E-commerce tool.", desc_path)
+
+    client = FakeLLMClient(["{broken", '{"name": "Missing required fields"}'])
+
+    with pytest.raises(ProfileExtractionError):
+        extract_project_profile(desc_path, profile_path, client=client)
+
+    assert not profile_path.exists()
+
+
+def test_extract_project_profile_propagates_llm_client_error(tmp_path: Path) -> None:
+    desc_path = tmp_path / "project_description.txt"
+    profile_path = tmp_path / "project_profile.json"
+    save_project_description("E-commerce tool.", desc_path)
+
+    client = FakeLLMClient([LLMClientError("HTTP 401 unauthorized")])
+
+    with pytest.raises(ProfileExtractionError, match="HTTP 401"):
+        extract_project_profile(desc_path, profile_path, client=client)
+
+
+def test_llm_client_requires_api_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("LLM_API_KEY", raising=False)
+    settings = Settings(_env_file=None, LLM_API_KEY="")
+    with pytest.raises(ValueError, match="LLM API key is missing"):
+        LLMClient(settings=settings)
+
+
+def test_parse_json_response_rejects_non_json() -> None:
+    with pytest.raises(LLMClientError):
+        parse_json_response("plain text response")
+
+
+def test_file_handler_errors_and_roundtrip(tmp_path: Path) -> None:
+    missing = tmp_path / "missing.txt"
+    with pytest.raises(FileNotFoundError):
+        read_text_file(missing)
+
+    bad_json = tmp_path / "bad.json"
+    bad_json.write_text("{bad", encoding="utf-8")
+    with pytest.raises(ValueError, match="Invalid JSON"):
+        read_json_file(bad_json)
+
+    good_json = tmp_path / "good.json"
+    write_json_file(good_json, {"ok": True})
+    assert read_json_file(good_json) == {"ok": True}
