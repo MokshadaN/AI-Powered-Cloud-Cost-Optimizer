@@ -2,133 +2,133 @@
   {
     "month": "2025-01",
     "service": "Compute",
-    "resource_id": "i-09f8a8b7c6d5e4f3a",
+    "resource_id": "i-08a7b6c5d4e3f2a1b",
     "region": "ap-south-1",
     "usage_type": "on-demand",
     "usage_quantity": 744.0,
     "unit": "hours",
-    "cost_inr": 6500.0,
-    "desc": "Node.js backend API primary server instance"
+    "cost_inr": 450.0,
+    "desc": "Node.js backend API server instance"
   },
   {
     "month": "2025-01",
     "service": "Compute",
-    "resource_id": "i-02a3b4c5d6e7f8a9b",
+    "resource_id": "i-09f8e7d6c5b4a3f2e",
     "region": "ap-south-1",
     "usage_type": "on-demand",
     "usage_quantity": 744.0,
     "unit": "hours",
-    "cost_inr": 6500.0,
-    "desc": "Node.js secondary worker node for background job processing"
+    "cost_inr": 350.0,
+    "desc": "React frontend hosting and SSR runtime instance"
   },
   {
     "month": "2025-01",
     "service": "Compute",
-    "resource_id": "lb-foodapp-app-alb",
+    "resource_id": "i-01a2b3c4d5e6f7a8b",
     "region": "ap-south-1",
     "usage_type": "on-demand",
-    "usage_quantity": 744.0,
+    "usage_quantity": 300.0,
     "unit": "hours",
-    "cost_inr": 1800.0,
-    "desc": "Application Load Balancer distributing traffic across backend nodes"
+    "cost_inr": 200.0,
+    "desc": "Worker node for scheduled e-commerce web scraping jobs"
   },
   {
     "month": "2025-01",
     "service": "Database",
-    "resource_id": "db-pg-foodapp-prod",
+    "resource_id": "mongo-prod-cluster-01",
     "region": "ap-south-1",
     "usage_type": "managed-db",
     "usage_quantity": 744.0,
     "unit": "hours",
-    "cost_inr": 9500.0,
-    "desc": "Managed PostgreSQL primary instance for restaurant and order management"
+    "cost_inr": 600.0,
+    "desc": "Primary MongoDB cluster for product sales catalog"
   },
   {
     "month": "2025-01",
     "service": "Database",
-    "resource_id": "db-pg-foodapp-replica",
+    "resource_id": "mongo-backup-storage-01",
     "region": "ap-south-1",
     "usage_type": "managed-db",
-    "usage_quantity": 744.0,
-    "unit": "hours",
-    "cost_inr": 3500.0,
-    "desc": "Read replica PostgreSQL instance for basic analytics and reporting queries"
+    "usage_quantity": 50.0,
+    "unit": "GB",
+    "cost_inr": 100.0,
+    "desc": "Automated daily snapshot storage for MongoDB"
   },
   {
     "month": "2025-01",
     "service": "Storage",
-    "resource_id": "s3-foodapp-media-bucket",
+    "resource_id": "market-analysis-exports-bucket",
     "region": "ap-south-1",
     "usage_type": "object-storage",
-    "usage_quantity": 400.0,
-    "unit": "GB",
-    "cost_inr": 1000.0,
-    "desc": "Object storage for restaurant menus, food images, and user profile avatars"
-  },
-  {
-    "month": "2025-01",
-    "service": "Storage",
-    "resource_id": "s3-foodapp-backup-bucket",
-    "region": "ap-south-1",
-    "usage_type": "object-storage",
-    "usage_quantity": 250.0,
-    "unit": "GB",
-    "cost_inr": 500.0,
-    "desc": "Object storage for database backups and audit logs"
-  },
-  {
-    "month": "2025-01",
-    "service": "Networking",
-    "resource_id": "nat-gw-foodapp-01",
-    "region": "ap-south-1",
-    "usage_type": "egress",
-    "usage_quantity": 1000.0,
-    "unit": "GB",
-    "cost_inr": 4500.0,
-    "desc": "Data transfer out and API traffic delivery to active mobile app users"
-  },
-  {
-    "month": "2025-01",
-    "service": "Networking",
-    "resource_id": "vpc-dns-foodapp",
-    "region": "ap-south-1",
-    "usage_type": "requests",
-    "usage_quantity": 50000.0,
-    "unit": "requests",
-    "cost_inr": 400.0,
-    "desc": "Internal and external DNS query resolution for microservices"
-  },
-  {
-    "month": "2025-01",
-    "service": "Monitoring",
-    "resource_id": "mon-apm-foodapp",
-    "region": "ap-south-1",
-    "usage_type": "metrics",
-    "usage_quantity": 120.0,
-    "unit": "requests",
-    "cost_inr": 2500.0,
-    "desc": "Uptime monitoring and application performance telemetry for Node.js backend"
-  },
-  {
-    "month": "2025-01",
-    "service": "Monitoring",
-    "resource_id": "mon-logs-foodapp",
-    "region": "ap-south-1",
-    "usage_type": "metrics",
     "usage_quantity": 80.0,
     "unit": "GB",
-    "cost_inr": 1800.0,
-    "desc": "Centralized log aggregation and error tracking for debugging"
+    "cost_inr": 120.0,
+    "desc": "Object storage for monthly product trend reports"
+  },
+  {
+    "month": "2025-01",
+    "service": "Storage",
+    "resource_id": "nginx-logs-archive",
+    "region": "ap-south-1",
+    "usage_type": "object-storage",
+    "usage_quantity": 30.0,
+    "unit": "GB",
+    "cost_inr": 45.0,
+    "desc": "Archive bucket for Nginx access and error logs"
+  },
+  {
+    "month": "2025-01",
+    "service": "Networking",
+    "resource_id": "nat-gw-market-tool",
+    "region": "ap-south-1",
+    "usage_type": "egress",
+    "usage_quantity": 35.0,
+    "unit": "GB",
+    "cost_inr": 150.0,
+    "desc": "External data transfer out for API responses"
+  },
+  {
+    "month": "2025-01",
+    "service": "Networking",
+    "resource_id": "load-balancer-prod",
+    "region": "ap-south-1",
+    "usage_type": "lb-hours",
+    "usage_quantity": 744.0,
+    "unit": "hours",
+    "cost_inr": 250.0,
+    "desc": "Application load balancer managing Nginx proxy traffic"
+  },
+  {
+    "month": "2025-01",
+    "service": "Monitoring",
+    "resource_id": "cloud-watch-metrics-prod",
+    "region": "ap-south-1",
+    "usage_type": "metrics",
+    "usage_quantity": 100000.0,
+    "unit": "requests",
+    "cost_inr": 90.0,
+    "desc": "Custom metrics tracking for backend services"
+  },
+  {
+    "month": "2025-01",
+    "service": "Monitoring",
+    "resource_id": "error-tracking-service",
+    "region": "ap-south-1",
+    "usage_type": "events",
+    "usage_quantity": 50000.0,
+    "unit": "requests",
+    "cost_inr": 75.0,
+    "desc": "Error tracking and exception logging for Node.js API"
   },
   {
     "month": "2025-01",
     "service": "Compute",
-    "resource_id": "i-03f4e5d6c7b8a9f0e",
+    "resource_id": "staging-server-01",
     "region": "ap-south-1",
     "usage_type": "on-demand",
-    "usage_quantity": 200.0,
+    "usage_quantity": 100.0,
     "unit": "hours",
-    "cost_inr": 1500.0,
-    "desc": "Staging server instance for pre-release testing"
+    "cost_inr": 70.0,
+    "desc": "Staging environment for pre-release testing"
   }
 ]

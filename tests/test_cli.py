@@ -1,8 +1,12 @@
+import io
 import json
 from pathlib import Path
+import time
 
-from app.cli import AppPaths, run_cli
+from app.cli import AppPaths, _progress_spinner, handle_run_analysis, run_cli
+from app.config import Settings
 from app.llm.client import LLMClientError
+from app.services.profile_extractor import save_project_description
 from app.utils.file_handler import read_json_file
 
 
@@ -189,3 +193,61 @@ def test_cli_handles_llm_error_during_analysis(tmp_path: Path) -> None:
     joined = "\n".join(outputs)
     assert "Error: Invalid API key" in joined
     assert "Exiting AI Cloud Cost Optimizer" in joined
+
+
+def test_progress_spinner_animates_on_tty() -> None:
+    class FakeTTY(io.StringIO):
+        def isatty(self) -> bool:
+            return True
+
+    stream = FakeTTY()
+    with _progress_spinner("Calling LLM...", print, stream=stream, interval=0.01):
+        time.sleep(0.05)
+
+    rendered = stream.getvalue()
+    assert "[|]" in rendered
+    assert "Calling LLM..." in rendered
+    assert rendered.endswith("\r")
+
+
+def test_handle_run_analysis_prints_informative_progress(tmp_path: Path) -> None:
+    paths = _make_paths(tmp_path)
+    save_project_description("Food delivery app with Node.js and PostgreSQL.", paths.description)
+
+    client = FakePipelineLLMClient(_sample_pipeline_responses())
+    client.settings = Settings(
+        _env_file=None,
+        GEMINI_API_KEY="gem-key",
+        GROQ_API_KEY="groq-key",
+    )
+    outputs: list[str] = []
+
+    handle_run_analysis(paths, outputs.append, client=client)
+
+    joined = "\n".join(outputs)
+    assert "Active LLM chain: gemini (gemini-2.5-flash) -> groq (openai/gpt-oss-120b)" in joined
+    assert "Extracting profile..." in joined
+    assert "Generating billing..." in joined
+    assert "Generating recommendations..." in joined
+    assert "12 records, Total: INR 54,000.00" in joined
+    assert "OVER BUDGET, Variance: INR +4,000.00" in joined
+    assert "Analysis complete in" in joined
+
+
+def test_export_report_supports_format_shortcuts_and_rejects_bad_ext(tmp_path: Path) -> None:
+    paths = _make_paths(tmp_path)
+    save_project_description("Food delivery app with Node.js and PostgreSQL.", paths.description)
+    client = FakePipelineLLMClient(_sample_pipeline_responses())
+    outputs: list[str] = []
+
+    handle_run_analysis(paths, outputs.append, client=client)
+
+    from app.cli import handle_export_report
+
+    export_outputs: list[str] = []
+    handle_export_report(paths, lambda prompt: "html", export_outputs.append)
+    handle_export_report(paths, lambda prompt: "report.csv", export_outputs.append)
+
+    html_export = paths.export.with_suffix(".html")
+    assert html_export.is_file()
+    assert "Unsupported export format '.csv'" in "\n".join(export_outputs)

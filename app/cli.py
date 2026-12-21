@@ -1,9 +1,16 @@
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
+import shutil
+import sys
+import threading
+import time
+from typing import TextIO
 
 from pydantic import ValidationError
 
+from app.config import get_settings
 from app.llm.client import LLMClient
 from app.services.billing_generator import (
     DEFAULT_BILLING_PATH,
@@ -120,6 +127,68 @@ def _load_existing_report(report_path: Path) -> CostOptimizationReport:
     return CostOptimizationReport.model_validate(raw)
 
 
+def _describe_llm_chain(client: LLMClient | None) -> str:
+    try:
+        settings = getattr(client, "settings", None) if client is not None else get_settings()
+        if settings is None or not hasattr(settings, "get_provider_chain"):
+            return ""
+        providers = settings.get_provider_chain()
+    except Exception:
+        return ""
+    if not providers:
+        return ""
+    return " -> ".join(f"{name} ({model})" for name, _, _, model in providers)
+
+
+@contextmanager
+def _progress_spinner(
+    label: str,
+    output_fn: Callable[[str], None],
+    *,
+    stream: TextIO | None = None,
+    interval: float = 0.2,
+) -> Iterator[None]:
+    target_stream = stream if stream is not None else sys.stdout
+    animate = (
+        output_fn is print
+        and hasattr(target_stream, "isatty")
+        and target_stream.isatty()
+    )
+    if not animate:
+        output_fn(f"  {label}")
+        yield
+        return
+
+    stop_event = threading.Event()
+    started = time.monotonic()
+    frames = ("|", "/", "-", "\\")
+    max_width = 0
+
+    def _spin() -> None:
+        nonlocal max_width
+        idx = 0
+        while not stop_event.is_set():
+            elapsed = int(time.monotonic() - started)
+            max_cols = max(20, shutil.get_terminal_size((80, 24)).columns - 1)
+            line = f"  [{frames[idx % len(frames)]}] {label} ({elapsed}s)"[:max_cols]
+            max_width = min(max_cols, max(max_width, len(line)))
+            target_stream.write(f"\r{line.ljust(max_width)}")
+            target_stream.flush()
+            idx += 1
+            stop_event.wait(interval)
+
+    worker = threading.Thread(target=_spin, daemon=True)
+    worker.start()
+    try:
+        yield
+    finally:
+        stop_event.set()
+        worker.join(timeout=1.0)
+        if max_width:
+            target_stream.write("\r" + (" " * max_width) + "\r")
+            target_stream.flush()
+
+
 def handle_enter_description(
     paths: AppPaths,
     input_fn: Callable[[str], str],
@@ -139,42 +208,67 @@ def handle_run_analysis(
     output_fn: Callable[[str], None],
     client: LLMClient | None = None,
 ) -> None:
+    total_started = time.monotonic()
+    output_fn(f"Starting Complete Cost Analysis (billing mode: {paths.cloud_provider})...")
+    chain = _describe_llm_chain(client)
+    if chain:
+        output_fn(f"  Active LLM chain: {chain}")
+
     try:
         output_fn("Step 1/3: Extracting project profile...")
-        profile = extract_project_profile(
-            paths.description,
-            paths.profile,
-            client=client,
-        )
+        step_started = time.monotonic()
+        with _progress_spinner("Extracting profile...", output_fn):
+            profile = extract_project_profile(
+                paths.description,
+                paths.profile,
+                client=client,
+            )
+        step_elapsed = time.monotonic() - step_started
         output_fn(
-            f"  Profile saved to {paths.profile} "
-            f"(Project: {profile.name}, Budget: INR {profile.budget_inr_per_month:,})"
+            f"  Done in {step_elapsed:.1f}s -> {paths.profile} "
+            f"({profile.name}, Budget: INR {profile.budget_inr_per_month:,})"
         )
 
-        output_fn("Step 2/3: Generating synthetic cloud billing records...")
-        records = generate_mock_billing(
-            paths.profile,
-            paths.billing,
-            client=client,
-            cloud_provider=paths.cloud_provider,
-        )
+        output_fn("Step 2/3: Generating synthetic cloud billing...")
+        step_started = time.monotonic()
+        with _progress_spinner("Generating billing...", output_fn):
+            records = generate_mock_billing(
+                paths.profile,
+                paths.billing,
+                client=client,
+                cloud_provider=paths.cloud_provider,
+            )
+        step_elapsed = time.monotonic() - step_started
         total_cost = sum(record.cost_inr for record in records)
         output_fn(
-            f"  Generated {len(records)} records in {paths.billing} "
-            f"(Total: INR {total_cost:,.2f})"
+            f"  Done in {step_elapsed:.1f}s -> {paths.billing} "
+            f"({len(records)} records, Total: INR {total_cost:,.2f})"
         )
 
-        output_fn("Step 3/3: Analyzing costs and generating recommendations...")
-        report = generate_cost_optimization_report(
-            paths.profile,
-            paths.billing,
-            paths.report,
-            client=client,
+        output_fn("Step 3/3: Analyzing costs and recommendations...")
+        step_started = time.monotonic()
+        with _progress_spinner("Generating recommendations...", output_fn):
+            report = generate_cost_optimization_report(
+                paths.profile,
+                paths.billing,
+                paths.report,
+                client=client,
+            )
+        step_elapsed = time.monotonic() - step_started
+        analysis = report.analysis
+        status = "OVER BUDGET" if analysis.is_over_budget else "WITHIN BUDGET"
+        total_savings = float(report.summary.get("total_potential_savings", 0.0))
+        savings_pct = float(report.summary.get("savings_percentage", 0.0))
+        output_fn(
+            f"  Done in {step_elapsed:.1f}s -> {paths.report} "
+            f"({status}, Variance: INR {analysis.budget_variance:+,.2f})"
         )
         output_fn(
-            f"  Report saved to {paths.report} "
-            f"({len(report.recommendations)} recommendations)"
+            f"  {len(report.recommendations)} recommendations | "
+            f"Est. Potential Savings: INR {total_savings:,.2f} ({savings_pct:.2f}%)"
         )
+        total_elapsed = time.monotonic() - total_started
+        output_fn(f"Analysis complete in {total_elapsed:.1f}s.")
     except (ProfileExtractionError, BillingGenerationError, RecommendationError) as exc:
         output_fn(f"Error: {exc}")
 
@@ -198,6 +292,22 @@ def handle_view_recommendations(
     output_fn(format_report(report))
 
 
+def _resolve_export_target(raw_target: str, default_export: Path) -> Path:
+    cleaned = raw_target.strip()
+    if not cleaned:
+        return default_export
+
+    lowered = cleaned.lower().lstrip(".")
+    if lowered in {"json", "txt", "html", "htm"} and "/" not in cleaned and "\\" not in cleaned:
+        ext = "html" if lowered == "htm" else lowered
+        return default_export.with_suffix(f".{ext}")
+
+    target = Path(cleaned)
+    if not target.suffix:
+        return target.with_suffix(default_export.suffix or ".json")
+    return target
+
+
 def handle_export_report(
     paths: AppPaths,
     input_fn: Callable[[str], str],
@@ -216,23 +326,32 @@ def handle_export_report(
         return
 
     raw_target = input_fn(
-        f"Enter export file path (press Enter for {paths.export}; supports .json, .txt, .html): "
-    ).strip()
-    target = Path(raw_target) if raw_target else paths.export
+        f"Enter export path or format [json/txt/html] (Enter for {paths.export}): "
+    )
+    target = _resolve_export_target(raw_target, paths.export)
+    suffix = target.suffix.lower()
 
     try:
-        suffix = target.suffix.lower()
         if suffix == ".txt":
             write_text_file(target, format_report(report) + "\n")
         elif suffix in {".html", ".htm"}:
             write_text_file(target, render_report_html(report))
-        else:
+        elif suffix == ".json":
             write_json_file(target, report)
+        else:
+            output_fn(
+                f"Error: Unsupported export format '{suffix}'. "
+                "Use .json, .txt, or .html."
+            )
+            return
     except OSError as exc:
         output_fn(f"Error exporting report: {exc}")
         return
 
-    output_fn(f"Report exported to {target}")
+    output_fn(
+        f"Report exported to {target} "
+        f"(Project: {report.project_name}, Total: INR {report.analysis.total_monthly_cost:,.2f})"
+    )
 
 
 def run_cli(

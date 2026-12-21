@@ -1,4 +1,1 @@
-We are building a food delivery app for 10,000 users per month.
-Budget: 50000 INR per month.
-Tech stack: Node.js backend, PostgreSQL database, object storage for images, monitoring, and basic analytics.
-Non-functional requirements: scalability, cost efficiency, uptime monitoring.
+Hi, I want to build a market analysis tool for e-commerce.The tool should track the highest-selling products each month.For the front end, I am using React, for the backend Node.js, and MongoDB for storing the data.I will use Nginx as a proxy server and AWS for hosting.My monthly budget is 3000 INR.

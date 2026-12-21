@@ -78,7 +78,7 @@ python -m app.main --provider gcp
 - **Option 1:** Enter a multi-line project description (press Enter on a blank line to finish) and save to `data/project_description.txt`.
 - **Option 2:** Run profile extraction, synthetic billing generation, and cost analysis/recommendations end-to-end.
 - **Option 3:** Display the formatted budget summary, service cost breakdown, and recommendations.
-- **Option 4:** Export the report to `.json`, `.txt`, or `.html`.
+- **Option 4:** Export the report to `.json`, `.txt`, or `.html` (by file path or typing `json`, `txt`, or `html`).
 - **Option 5:** Exit the application.
 
 ## Running Tests
@@ -87,22 +87,19 @@ python -m app.main --provider gcp
 python -m pytest -v
 ```
 
-Feature test inputs and expected outputs are organized under `tests/test1_profile_extraction_1/` through `tests/test8_error_handling_1/`, executed by `tests/test_feature_cases.py` alongside unit and CLI tests (51 tests total).
+Feature test inputs and expected outputs are organized under `tests/test1_profile_extraction_1/` through `tests/test8_error_handling_1/`, executed by `tests/test_feature_cases.py` alongside unit and CLI tests (54 tests total).
 
 ## Sample Input & Output
 
 - **Input:** `data/project_description.txt`
 
 ```text
-We are building a food delivery app for 10,000 users per month.
-Budget: 50000 INR per month.
-Tech stack: Node.js backend, PostgreSQL database, object storage for images, monitoring, and basic analytics.
-Non-functional requirements: scalability, cost efficiency, uptime monitoring.
+Hi, I want to build a market analysis tool for e-commerce.The tool should track the highest-selling products each month.For the front end, I am using React, for the backend Node.js, and MongoDB for storing the data.I will use Nginx as a proxy server and AWS for hosting.My monthly budget is 3000 INR.
 ```
 
-- **Generated Profile:** `data/project_profile.json` (`Food Delivery App`, `budget_inr_per_month: 50000`)
-- **Generated Billing:** `data/mock_billing.json` (12 records across Compute, Database, Networking, Monitoring, and Storage totaling `INR 40,000.00`)
-- **Generated Report:** `reports/cost_optimization_report.json` (`budget_variance: -10000.0`, `is_over_budget: false`, 9 recommendations with estimated potential savings of `INR 20,305.00` / `50.76%` — treated strictly as estimates, not guaranteed reductions)
+- **Generated Profile:** `data/project_profile.json` (`E-commerce Market Analysis Tool`, `budget_inr_per_month: 3000`)
+- **Generated Billing:** `data/mock_billing.json` (12 records across Compute, Database, Monitoring, Networking, and Storage totaling `INR 2,500.00`)
+- **Generated Report:** `reports/cost_optimization_report.json` (`budget_variance: -500.0`, `is_over_budget: false`, 7 recommendations with estimated potential savings of `INR 1,380.00` / `55.2%` — treated strictly as estimates, not guaranteed reductions)
 
 ## Architecture
 
