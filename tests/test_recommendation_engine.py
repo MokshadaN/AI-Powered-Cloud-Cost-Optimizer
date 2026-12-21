@@ -168,13 +168,14 @@ def test_generate_report_fails_gracefully_on_bad_output(tmp_path: Path) -> None:
     report_path = tmp_path / "cost_optimization_report.json"
     bad_savings = _sample_recommendations(6)
     bad_savings[0]["potential_savings"] = 5000.0
-    client = FakeLLMClient(["not json", json.dumps(bad_savings)])
+    client = FakeLLMClient(["not json", json.dumps(bad_savings), "still invalid"])
 
     with pytest.raises(RecommendationError):
         generate_cost_optimization_report(
             profile_path, billing_path, report_path, client=client
         )
 
+    assert len(client.calls) == 3
     assert not report_path.exists()
 
 

@@ -98,11 +98,14 @@ def test_extract_project_profile_fails_gracefully_on_invalid_llm_output(tmp_path
     profile_path = tmp_path / "project_profile.json"
     save_project_description("E-commerce tool.", desc_path)
 
-    client = FakeLLMClient(["{broken", '{"name": "Missing required fields"}'])
+    client = FakeLLMClient(
+        ["{broken", '{"name": "Missing required fields"}', "still invalid"]
+    )
 
     with pytest.raises(ProfileExtractionError):
         extract_project_profile(desc_path, profile_path, client=client)
 
+    assert len(client.calls) == 3
     assert not profile_path.exists()
 
 

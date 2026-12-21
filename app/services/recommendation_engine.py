@@ -75,7 +75,7 @@ def generate_cost_optimization_report(
     output_path: Path | str = DEFAULT_REPORT_PATH,
     client: LLMClient | None = None,
     *,
-    max_validation_retries: int = 1,
+    max_validation_retries: int = 2,
 ) -> CostOptimizationReport:
     try:
         profile, records, analysis = analyze_costs_from_files(
@@ -119,7 +119,8 @@ def generate_cost_optimization_report(
                         "role": "user",
                         "content": (
                             f"Your previous response failed validation: {exc}. "
-                            "Return only a valid raw JSON array of 6 to 10 recommendations."
+                            "Aim for 8 recommendations (strictly between 6 and 10) "
+                            "with potential_savings <= current_cost. Return only a valid raw JSON array."
                         ),
                     }
                 )

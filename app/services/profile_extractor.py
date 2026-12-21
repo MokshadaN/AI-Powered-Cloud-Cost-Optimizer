@@ -30,7 +30,7 @@ def extract_project_profile(
     output_path: Path | str = DEFAULT_PROFILE_PATH,
     client: LLMClient | None = None,
     *,
-    max_validation_retries: int = 1,
+    max_validation_retries: int = 2,
 ) -> ProjectProfile:
     try:
         description = read_text_file(description_path)

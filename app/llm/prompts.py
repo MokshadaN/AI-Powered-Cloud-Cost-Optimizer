@@ -40,7 +40,7 @@ Each object must match this exact schema:
 }
 
 Rules:
-- Output between 12 and 20 billing records.
+- Output between 12 and 20 billing records (aim for 15 records so the count stays safely within range).
 - Every one of these 5 service categories must appear at least once: Compute, Database, Storage, Networking, Monitoring.
 - Tailor resources and descriptions to the project's tech_stack and non_functional_requirements.
 - Keep pricing realistic in INR and aligned with the project's monthly budget (total across all records should be plausible relative to budget_inr_per_month).
@@ -65,7 +65,7 @@ Each object must match this exact schema:
 }
 
 Rules:
-- Output between 6 and 10 recommendations.
+- Output between 6 and 10 recommendations (aim for 8 recommendations).
 - Cover multiple recommendation types including right_sizing, free_tier, open_source, optimization, alternative_provider, and architecture.
 - Consider AWS, Azure, GCP, and open-source/free-tier alternatives.
 - potential_savings must never exceed current_cost, and both must be non-negative numbers.
@@ -126,7 +126,7 @@ def build_billing_generation_messages(
         {
             "role": "user",
             "content": (
-                f"Generate 12 to 20 synthetic cloud billing records for month {billing_month} "
+                f"Generate 15 synthetic cloud billing records (strictly 12 to 20) for month {billing_month} "
                 f"(target mode: {cloud_provider}). {guidance}\n\n"
                 f"Project profile:\n{profile_json}"
             ),

@@ -156,11 +156,18 @@ def test_generate_mock_billing_fails_on_missing_profile(tmp_path: Path) -> None:
 def test_generate_mock_billing_fails_gracefully_on_bad_llm_output(tmp_path: Path) -> None:
     profile_path = _make_profile(tmp_path / "project_profile.json")
     billing_path = tmp_path / "mock_billing.json"
-    client = FakeLLMClient(["not json", json.dumps(_sample_records(["Compute"] * 12))])
+    client = FakeLLMClient(
+        [
+            "not json",
+            json.dumps(_sample_records()[:11]),
+            json.dumps(_sample_records(["Compute"] * 12)),
+        ]
+    )
 
     with pytest.raises(BillingGenerationError):
         generate_mock_billing(profile_path, billing_path, client=client)
 
+    assert len(client.calls) == 3
     assert not billing_path.exists()
 
 

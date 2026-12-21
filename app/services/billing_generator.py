@@ -162,7 +162,7 @@ def generate_mock_billing(
     *,
     billing_month: str = "2025-01",
     cloud_provider: str = "cloud-agnostic",
-    max_validation_retries: int = 1,
+    max_validation_retries: int = 2,
 ) -> list[BillingRecord]:
     normalized_provider = cloud_provider.strip().lower()
     if normalized_provider not in SUPPORTED_BILLING_PROVIDERS:
@@ -209,8 +209,9 @@ def generate_mock_billing(
                         "role": "user",
                         "content": (
                             f"Your previous response failed validation: {exc}. "
-                            "Return only a valid raw JSON array of 12 to 20 billing records "
-                            "covering Compute, Database, Storage, Networking, and Monitoring."
+                            "Aim for 15 billing records (the count must be strictly between 12 and 20) "
+                            "covering Compute, Database, Storage, Networking, and Monitoring. "
+                            "Return only a valid raw JSON array."
                         ),
                     }
                 )
