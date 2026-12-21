@@ -184,6 +184,76 @@ def test_web_analyze_validation_and_llm_errors(tmp_path: Path) -> None:
     assert "Provider timeout" in json.loads(body.decode("utf-8"))["error"]
 
 
+def test_web_step_by_step_endpoints(tmp_path: Path) -> None:
+    paths = _make_paths(tmp_path)
+    client = FakeWebLLMClient(_sample_responses())
+
+    status, body, _, _ = dispatch_request(
+        "POST",
+        "/api/steps/profile",
+        json.dumps({"description": "Web app with budget 30000 INR."}).encode("utf-8"),
+        paths=paths,
+        client=client,
+    )
+    assert status == HTTPStatus.OK
+    assert json.loads(body.decode("utf-8"))["profile"]["name"] == "Web Demo App"
+
+    status, body, _, _ = dispatch_request(
+        "POST",
+        "/api/steps/billing",
+        json.dumps({"cloud_provider": "azure"}).encode("utf-8"),
+        paths=paths,
+        client=client,
+    )
+    assert status == HTTPStatus.OK
+    assert len(json.loads(body.decode("utf-8"))["billing"]) == 12
+
+    status, body, _, _ = dispatch_request(
+        "POST",
+        "/api/steps/report",
+        b"{}",
+        paths=paths,
+        client=client,
+    )
+    assert status == HTTPStatus.OK
+    report_payload = json.loads(body.decode("utf-8"))["report"]
+    assert report_payload["project_name"] == "Web Demo App"
+    assert len(report_payload["recommendations"]) == 6
+
+
+def test_web_step_endpoints_validation_and_errors(tmp_path: Path) -> None:
+    paths = _make_paths(tmp_path)
+    client = FakeWebLLMClient([LLMClientError("Rate limit")])
+
+    status, _, _, _ = dispatch_request(
+        "POST",
+        "/api/steps/profile",
+        json.dumps({"description": ""}).encode("utf-8"),
+        paths=paths,
+        client=client,
+    )
+    assert status == HTTPStatus.BAD_REQUEST
+
+    status, _, _, _ = dispatch_request(
+        "POST",
+        "/api/steps/billing",
+        json.dumps({"cloud_provider": "bad"}).encode("utf-8"),
+        paths=paths,
+        client=client,
+    )
+    assert status == HTTPStatus.BAD_REQUEST
+
+    status, body, _, _ = dispatch_request(
+        "POST",
+        "/api/steps/profile",
+        json.dumps({"description": "Valid description."}).encode("utf-8"),
+        paths=paths,
+        client=client,
+    )
+    assert status == HTTPStatus.BAD_GATEWAY
+    assert "Rate limit" in json.loads(body.decode("utf-8"))["error"]
+
+
 def test_web_parse_args_defaults() -> None:
     args = parse_args([])
     assert args.host == "127.0.0.1"

@@ -187,6 +187,36 @@
     .table-wrap { overflow-x: auto; }
     .hidden { display: none; }
     .disclaimer { font-size: 13px; color: var(--muted); margin-top: 10px; }
+    .step-list {
+      margin-top: 12px;
+      display: grid;
+      gap: 8px;
+    }
+    .step-list.hidden { display: none; }
+    .step-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #f9fafb;
+      font-size: 13px;
+    }
+    .step-item.active {
+      border-color: #93c5fd;
+      background: #eff6ff;
+    }
+    .step-item.done {
+      border-color: #86efac;
+      background: #f0fdf4;
+    }
+    .step-item.failed {
+      border-color: #fca5a5;
+      background: #fef2f2;
+    }
+    .step-detail { color: var(--muted); font-size: 12px; }
   </style>
 </head>
 <body>
@@ -222,6 +252,20 @@
       <div id="status-line" class="status-line">
         <span id="spinner" class="spinner"></span>
         <span id="status-text">Load an existing analysis or enter a new description to begin.</span>
+      </div>
+      <div id="step-tracker" class="step-list hidden">
+        <div id="step-1" class="step-item">
+          <span><strong>Step 1/3:</strong> Extract project profile</span>
+          <span id="step-1-detail" class="step-detail">Pending</span>
+        </div>
+        <div id="step-2" class="step-item">
+          <span><strong>Step 2/3:</strong> Generate synthetic billing</span>
+          <span id="step-2-detail" class="step-detail">Pending</span>
+        </div>
+        <div id="step-3" class="step-item">
+          <span><strong>Step 3/3:</strong> Analyze costs &amp; recommendations</span>
+          <span id="step-3-detail" class="step-detail">Pending</span>
+        </div>
       </div>
     </section>
 
@@ -453,9 +497,23 @@
       });
     }
 
-    function clearDisplayedResults(badgeText = "Ready") {
+    function setStepState(stepNum, state, detail) {
+      const item = el("step-" + stepNum);
+      item.className = "step-item" + (state ? " " + state : "");
+      el("step-" + stepNum + "-detail").textContent = detail;
+    }
+
+    function resetStepTracker(show) {
+      el("step-tracker").classList.toggle("hidden", !show);
+      setStepState(1, "", "Pending");
+      setStepState(2, "", "Pending");
+      setStepState(3, "", "Pending");
+    }
+
+    function clearDisplayedResults(badgeText = "Ready", showSteps = false) {
       el("results").classList.add("hidden");
       setExportEnabled(false);
+      resetStepTracker(showSteps);
       const badge = el("budget-badge");
       badge.textContent = badgeText;
       badge.className = "badge badge-pill";
@@ -468,6 +526,41 @@
       clearChildren(el("recommendations-list"));
       el("disclaimer").textContent = "";
       clearChildren(el("billing-body"));
+    }
+
+    async function postStep(url, payload) {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Step failed.");
+      }
+      return data;
+    }
+
+    async function runTrackedStep(stepNum, label, url, payload) {
+      const started = performance.now();
+      setBusy(true, label);
+      setStepState(stepNum, "active", "Running (0s)...");
+      const timer = setInterval(() => {
+        const secs = Math.floor((performance.now() - started) / 1000);
+        setStepState(stepNum, "active", "Running (" + secs + "s)...");
+      }, 250);
+
+      try {
+        const data = await postStep(url, payload);
+        const elapsed = ((performance.now() - started) / 1000).toFixed(1);
+        return { data, elapsed };
+      } catch (err) {
+        const elapsed = ((performance.now() - started) / 1000).toFixed(1);
+        setStepState(stepNum, "failed", "Failed (" + elapsed + "s)");
+        throw err;
+      } finally {
+        clearInterval(timer);
+      }
     }
 
     async function loadInitialState() {
@@ -486,8 +579,8 @@
     el("run-btn").addEventListener("click", async () => {
       const description = el("description").value.trim();
       const cloud_provider = el("provider").value;
-      clearDisplayedResults("Analyzing...");
       if (!description) {
+        clearDisplayedResults("Error", false);
         const badge = el("budget-badge");
         badge.textContent = "Error";
         badge.className = "badge badge-over";
@@ -495,28 +588,63 @@
         return;
       }
 
-      setBusy(true, "Running LLM profile extraction, synthetic billing, and cost analysis...");
+      clearDisplayedResults("Analyzing...", true);
+      const totalStarted = performance.now();
+
       try {
-        const res = await fetch("/api/analyze", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ description, cloud_provider })
+        const step1 = await runTrackedStep(
+          1,
+          "Step 1/3: Extracting project profile...",
+          "/api/steps/profile",
+          { description }
+        );
+        const profile = step1.data.profile;
+        setStepState(
+          1,
+          "done",
+          "Done in " + step1.elapsed + "s (" + profile.name + ")"
+        );
+
+        const step2 = await runTrackedStep(
+          2,
+          "Step 2/3: Generating synthetic cloud billing...",
+          "/api/steps/billing",
+          { cloud_provider }
+        );
+        const billing = step2.data.billing;
+        const totalCost = billing.reduce((acc, item) => acc + Number(item.cost_inr || 0), 0);
+        setStepState(
+          2,
+          "done",
+          "Done in " + step2.elapsed + "s (" + billing.length + " records, " + fmtInr(totalCost) + ")"
+        );
+
+        const step3 = await runTrackedStep(
+          3,
+          "Step 3/3: Analyzing costs & generating recommendations...",
+          "/api/steps/report",
+          {}
+        );
+        const report = step3.data.report;
+        setStepState(
+          3,
+          "done",
+          "Done in " + step3.elapsed + "s (" + report.recommendations.length + " recommendations)"
+        );
+
+        renderState({
+          description: step1.data.description,
+          profile,
+          billing,
+          report
         });
-        const data = await res.json();
-        if (!res.ok) {
-          const badge = el("budget-badge");
-          badge.textContent = "Error";
-          badge.className = "badge badge-over";
-          setBusy(false, data.error || "Analysis failed.", true);
-          return;
-        }
-        renderState(data);
-        setBusy(false, "Analysis complete for " + data.report.project_name + ".");
+        const totalElapsed = ((performance.now() - totalStarted) / 1000).toFixed(1);
+        setBusy(false, "Analysis complete for " + report.project_name + " in " + totalElapsed + "s.");
       } catch (err) {
         const badge = el("budget-badge");
         badge.textContent = "Error";
         badge.className = "badge badge-over";
-        setBusy(false, "Request failed: " + err.message, true);
+        setBusy(false, err.message || "Analysis failed.", true);
       }
     });
 

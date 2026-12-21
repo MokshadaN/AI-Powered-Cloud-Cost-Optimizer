@@ -123,6 +123,36 @@ def _json_response(
     return status, encoded, "application/json; charset=utf-8", {}
 
 
+def _parse_json_object(body: bytes) -> tuple[dict[str, Any] | None, tuple[HTTPStatus, bytes, str, dict[str, str]] | None]:
+    if not body.strip():
+        return {}, None
+    try:
+        payload = json.loads(body.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return None, _json_response(
+            HTTPStatus.BAD_REQUEST, {"error": "Invalid JSON body."}
+        )
+    if not isinstance(payload, dict):
+        return None, _json_response(
+            HTTPStatus.BAD_REQUEST,
+            {"error": "Request body must be a JSON object."},
+        )
+    return payload, None
+
+
+def _validate_provider(raw_provider: Any) -> tuple[str | None, tuple[HTTPStatus, bytes, str, dict[str, str]] | None]:
+    cloud_provider = str(raw_provider or "cloud-agnostic").strip().lower()
+    if cloud_provider not in SUPPORTED_BILLING_PROVIDERS:
+        supported = ", ".join(SUPPORTED_BILLING_PROVIDERS)
+        return None, _json_response(
+            HTTPStatus.BAD_REQUEST,
+            {
+                "error": f"Unsupported cloud provider '{cloud_provider}'. Choose from: {supported}."
+            },
+        )
+    return cloud_provider, None
+
+
 def dispatch_request(
     method: str,
     target: str,
@@ -195,43 +225,89 @@ def dispatch_request(
         return _json_response(HTTPStatus.NOT_FOUND, {"error": "Endpoint not found."})
 
     if method == "POST":
-        if parsed.path != "/api/analyze":
+        post_routes = {
+            "/api/analyze",
+            "/api/steps/profile",
+            "/api/steps/billing",
+            "/api/steps/report",
+        }
+        if parsed.path not in post_routes:
             return _json_response(
                 HTTPStatus.NOT_FOUND, {"error": "Endpoint not found."}
             )
 
-        try:
-            payload = json.loads(body.decode("utf-8"))
-        except (UnicodeDecodeError, json.JSONDecodeError):
+        payload, error_response = _parse_json_object(body)
+        if error_response is not None:
+            return error_response
+        assert payload is not None
+
+        if parsed.path == "/api/steps/profile":
+            description = str(payload.get("description", ""))
+            if not description.strip():
+                return _json_response(
+                    HTTPStatus.BAD_REQUEST,
+                    {"error": "Project description cannot be empty."},
+                )
+            try:
+                save_project_description(description, active_paths.description)
+                profile = extract_project_profile(
+                    active_paths.description,
+                    active_paths.profile,
+                    client=client,
+                )
+            except ProfileExtractionError as exc:
+                return _json_response(HTTPStatus.BAD_GATEWAY, {"error": str(exc)})
             return _json_response(
-                HTTPStatus.BAD_REQUEST, {"error": "Invalid JSON body."}
+                HTTPStatus.OK,
+                {"description": description.strip(), "profile": profile.model_dump()},
             )
 
-        if not isinstance(payload, dict):
-            return _json_response(
-                HTTPStatus.BAD_REQUEST,
-                {"error": "Request body must be a JSON object."},
+        if parsed.path == "/api/steps/billing":
+            cloud_provider, provider_error = _validate_provider(
+                payload.get("cloud_provider", "cloud-agnostic")
             )
+            if provider_error is not None:
+                return provider_error
+            assert cloud_provider is not None
+            try:
+                records = generate_mock_billing(
+                    active_paths.profile,
+                    active_paths.billing,
+                    client=client,
+                    cloud_provider=cloud_provider,
+                )
+            except BillingGenerationError as exc:
+                return _json_response(HTTPStatus.BAD_GATEWAY, {"error": str(exc)})
+            return _json_response(
+                HTTPStatus.OK,
+                {"billing": [record.model_dump() for record in records]},
+            )
+
+        if parsed.path == "/api/steps/report":
+            try:
+                report = generate_cost_optimization_report(
+                    active_paths.profile,
+                    active_paths.billing,
+                    active_paths.report,
+                    client=client,
+                )
+            except RecommendationError as exc:
+                return _json_response(HTTPStatus.BAD_GATEWAY, {"error": str(exc)})
+            return _json_response(HTTPStatus.OK, {"report": report.model_dump()})
 
         description = str(payload.get("description", ""))
-        cloud_provider = (
-            str(payload.get("cloud_provider", "cloud-agnostic")).strip().lower()
-        )
-
         if not description.strip():
             return _json_response(
                 HTTPStatus.BAD_REQUEST,
                 {"error": "Project description cannot be empty."},
             )
 
-        if cloud_provider not in SUPPORTED_BILLING_PROVIDERS:
-            supported = ", ".join(SUPPORTED_BILLING_PROVIDERS)
-            return _json_response(
-                HTTPStatus.BAD_REQUEST,
-                {
-                    "error": f"Unsupported cloud provider '{cloud_provider}'. Choose from: {supported}."
-                },
-            )
+        cloud_provider, provider_error = _validate_provider(
+            payload.get("cloud_provider", "cloud-agnostic")
+        )
+        if provider_error is not None:
+            return provider_error
+        assert cloud_provider is not None
 
         try:
             result = run_analysis_payload(
