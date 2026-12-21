@@ -97,9 +97,106 @@ Feature test inputs and expected outputs are organized under `tests/test1_profil
 Hi, I want to build a market analysis tool for e-commerce.The tool should track the highest-selling products each month.For the front end, I am using React, for the backend Node.js, and MongoDB for storing the data.I will use Nginx as a proxy server and AWS for hosting.My monthly budget is 3000 INR.
 ```
 
-- **Generated Profile:** `data/project_profile.json` (`E-commerce Market Analysis Tool`, `budget_inr_per_month: 3000`)
-- **Generated Billing:** `data/mock_billing.json` (12 records across Compute, Database, Monitoring, Networking, and Storage totaling `INR 2,500.00`)
-- **Generated Report:** `reports/cost_optimization_report.json` (`budget_variance: -500.0`, `is_over_budget: false`, 7 recommendations with estimated potential savings of `INR 1,380.00` / `55.2%` — treated strictly as estimates, not guaranteed reductions)
+- **Generated Profile (`data/project_profile.json`):**
+
+```json
+{
+  "name": "E-commerce Market Analysis Tool",
+  "budget_inr_per_month": 3000,
+  "description": "A market analysis tool for e-commerce that tracks the highest-selling products each month.",
+  "tech_stack": {
+    "frontend": "React",
+    "backend": "Node.js",
+    "database": "MongoDB",
+    "proxy_server": "Nginx",
+    "hosting": "AWS"
+  },
+  "non_functional_requirements": []
+}
+```
+
+- **Generated Billing (`data/mock_billing.json` — 2 of 12 records across Compute, Database, Monitoring, Networking, and Storage totaling `INR 2,500.00`):**
+
+```json
+[
+  {
+    "month": "2025-01",
+    "service": "Compute",
+    "resource_id": "i-08a7b6c5d4e3f2a1b",
+    "region": "ap-south-1",
+    "usage_type": "on-demand",
+    "usage_quantity": 744.0,
+    "unit": "hours",
+    "cost_inr": 450.0,
+    "desc": "Node.js backend API server instance"
+  },
+  {
+    "month": "2025-01",
+    "service": "Database",
+    "resource_id": "mongo-prod-cluster-01",
+    "region": "ap-south-1",
+    "usage_type": "managed-db",
+    "usage_quantity": 744.0,
+    "unit": "hours",
+    "cost_inr": 600.0,
+    "desc": "Primary MongoDB cluster for product sales catalog"
+  }
+]
+```
+
+- **Generated Report (`reports/cost_optimization_report.json` — showing `analysis`, 1 of 7 recommendations, and `summary`):**
+
+```json
+{
+  "project_name": "E-commerce Market Analysis Tool",
+  "analysis": {
+    "total_monthly_cost": 2500.0,
+    "budget": 3000.0,
+    "budget_variance": -500.0,
+    "service_costs": {
+      "Compute": 1070.0,
+      "Database": 700.0,
+      "Networking": 400.0,
+      "Storage": 165.0,
+      "Monitoring": 165.0
+    },
+    "high_cost_services": {
+      "Compute": 1070.0,
+      "Database": 700.0
+    },
+    "is_over_budget": false
+  },
+  "recommendations": [
+    {
+      "title": "Consolidate and right-size on-demand EC2 instances",
+      "service": "Compute",
+      "current_cost": 1070.0,
+      "potential_savings": 300.0,
+      "recommendation_type": "right_sizing",
+      "description": "Combine the three always-on EC2 instances into a single t3.medium, move the worker node to a spot instance, and decommission the idle staging server to reduce on-demand charges.",
+      "implementation_effort": "medium",
+      "risk_level": "medium",
+      "steps": [
+        "Analyze CPU/memory utilization of the three instances over the past month.",
+        "Select an appropriate t3.medium size that covers peak load.",
+        "Create an AMI from the existing backend instance and launch the new consolidated instance.",
+        "Configure the worker node as a spot instance with fallback to on-demand.",
+        "Terminate the original three instances and the staging server."
+      ],
+      "cloud_providers": [
+        "AWS"
+      ]
+    }
+  ],
+  "summary": {
+    "total_potential_savings": 1380.0,
+    "savings_percentage": 55.2,
+    "recommendations_count": 7,
+    "high_impact_recommendations": 2,
+    "savings_disclaimer": "Potential savings are estimates, not guaranteed reductions."
+  }
+}
+```
 
 ### Complete Example Runs (`runs/`)
 
