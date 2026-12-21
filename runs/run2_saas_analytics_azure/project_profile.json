@@ -1,0 +1,19 @@
+{
+  "name": "SaaS Analytics Dashboard",
+  "budget_inr_per_month": 35000,
+  "description": "A multi-tenant SaaS analytics dashboard for 25,000 monthly active users hosted on Microsoft Azure.",
+  "tech_stack": {
+    "backend": "FastAPI",
+    "hosting": "Azure App Service",
+    "frontend": "React",
+    "database": "Azure Database for PostgreSQL",
+    "storage": "Azure Blob Storage",
+    "load_balancer": "Azure Load Balancer",
+    "monitoring": "Azure Monitor"
+  },
+  "non_functional_requirements": [
+    "high availability",
+    "observability",
+    "cost optimization"
+  ]
+}

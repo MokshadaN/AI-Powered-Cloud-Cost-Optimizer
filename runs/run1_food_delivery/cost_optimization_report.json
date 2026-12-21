@@ -1,0 +1,199 @@
+{
+  "project_name": "Food Delivery App",
+  "analysis": {
+    "total_monthly_cost": 21615.0,
+    "budget": 25000.0,
+    "budget_variance": -3385.0,
+    "service_costs": {
+      "Database": 13000.0,
+      "Networking": 6000.0,
+      "Storage": 1400.0,
+      "Compute": 1040.0,
+      "Monitoring": 175.0
+    },
+    "high_cost_services": {
+      "Database": 13000.0,
+      "Networking": 6000.0
+    },
+    "is_over_budget": false
+  },
+  "recommendations": [
+    {
+      "title": "Migrate Read Replica to Self-Managed Open Source PostgreSQL on Compute",
+      "service": "Database",
+      "current_cost": 5760.0,
+      "potential_savings": 2500.0,
+      "recommendation_type": "open_source",
+      "description": "Replace the expensive managed database read-replica with a self-managed PostgreSQL instance running on cost-effective cloud compute or spot instances.",
+      "implementation_effort": "medium",
+      "risk_level": "medium",
+      "steps": [
+        "Provision a low-cost compute instance in the same region.",
+        "Install and configure PostgreSQL with streaming replication from the primary database.",
+        "Update application connection strings to target the new replica for read operations.",
+        "Monitor replication lag and decommission the managed read replica."
+      ],
+      "cloud_providers": [
+        "AWS",
+        "Azure",
+        "GCP",
+        "Open Source"
+      ]
+    },
+    {
+      "title": "Optimize CDN Caching and Compress Static Assets",
+      "service": "Networking",
+      "current_cost": 3000.0,
+      "potential_savings": 1000.0,
+      "recommendation_type": "optimization",
+      "description": "Reduce CDN egress costs by improving cache hit ratios, implementing aggressive image optimization, and utilizing gzip/brotli compression.",
+      "implementation_effort": "low",
+      "risk_level": "low",
+      "steps": [
+        "Audit current CDN cache hit ratios and TTL settings.",
+        "Enable Brotli or Gzip compression on the CDN for all text-based assets.",
+        "Implement image optimization pipelines for user-uploaded menu and profile images.",
+        "Review origin shield settings to minimize origin fetches."
+      ],
+      "cloud_providers": [
+        "AWS",
+        "Azure",
+        "GCP"
+      ]
+    },
+    {
+      "title": "Right-Size Primary Database Instance Tier",
+      "service": "Database",
+      "current_cost": 7200.0,
+      "potential_savings": 1500.0,
+      "recommendation_type": "right_sizing",
+      "description": "Analyze CPU and memory utilization of the primary database and downsize to a leaner instance type if current utilization is below 50%.",
+      "implementation_effort": "low",
+      "risk_level": "medium",
+      "steps": [
+        "Check CloudWatch/Monitoring metrics for CPU and memory usage on db-primary-001.",
+        "Select a lower database tier with sufficient IOPS and memory for 10,000 active users.",
+        "Perform the resizing during a scheduled maintenance window.",
+        "Validate query performance and database stability post-resize."
+      ],
+      "cloud_providers": [
+        "AWS",
+        "Azure",
+        "GCP"
+      ]
+    },
+    {
+      "title": "Implement Object Storage Lifecycle Policies for Logs and Uploads",
+      "service": "Storage",
+      "current_cost": 1400.0,
+      "potential_savings": 400.0,
+      "recommendation_type": "optimization",
+      "description": "Move older analytics logs and infrequently accessed user uploads to colder, cheaper storage tiers or implement strict retention rules.",
+      "implementation_effort": "low",
+      "risk_level": "low",
+      "steps": [
+        "Identify objects older than 30 days in the logs bucket.",
+        "Apply object lifecycle rules to transition logs to Archive or Glacier storage classes.",
+        "Review user upload patterns and set up lifecycle rules for temporary or deleted media.",
+        "Verify that log querying tools still function with colder storage tiers."
+      ],
+      "cloud_providers": [
+        "AWS",
+        "Azure",
+        "GCP"
+      ]
+    },
+    {
+      "title": "Adopt Open Source Grafana and Prometheus for Monitoring",
+      "service": "Monitoring",
+      "current_cost": 175.0,
+      "potential_savings": 120.0,
+      "recommendation_type": "open_source",
+      "description": "Replace proprietary SaaS monitoring and log ingestion services with self-hosted Prometheus, Grafana, and Loki running on existing compute.",
+      "implementation_effort": "medium",
+      "risk_level": "low",
+      "steps": [
+        "Deploy Prometheus and Grafana on the backend compute cluster.",
+        "Configure application endpoints to expose Prometheus metrics.",
+        "Set up Loki or Promtail for lightweight log ingestion.",
+        "Cancel subscriptions to proprietary monitoring SaaS tools once migration is verified."
+      ],
+      "cloud_providers": [
+        "Open Source",
+        "AWS",
+        "Azure",
+        "GCP"
+      ]
+    },
+    {
+      "title": "Leverage Cloud Free Tier and Promotional Credits for Non-Prod Environments",
+      "service": "Compute",
+      "current_cost": 1040.0,
+      "potential_savings": 300.0,
+      "recommendation_type": "free_tier",
+      "description": "Utilize cloud provider always-free tiers or startup credits for staging, testing, and CI/CD workloads.",
+      "implementation_effort": "low",
+      "risk_level": "low",
+      "steps": [
+        "Identify non-production workloads currently running on paid instances.",
+        "Migrate eligible staging and CI/CD runner workloads to cloud provider free-tier eligible instance types.",
+        "Apply for available startup or developer credit programs.",
+        "Set up billing alerts to catch any usage spilling out of free tier limits."
+      ],
+      "cloud_providers": [
+        "AWS",
+        "Azure",
+        "GCP"
+      ]
+    },
+    {
+      "title": "Redesign Architecture Using Serverless Functions for Peak Traffic Spikes",
+      "service": "Compute",
+      "current_cost": 1040.0,
+      "potential_savings": 350.0,
+      "recommendation_type": "architecture",
+      "description": "Migrate sporadic batch processing and peak-hour API handlers to serverless functions (e.g., AWS Lambda) to pay only for exact execution time.",
+      "implementation_effort": "high",
+      "risk_level": "medium",
+      "steps": [
+        "Refactor order-matching batch jobs into serverless functions.",
+        "Set up API Gateway triggers for order processing endpoints during peak hours.",
+        "Remove dedicated always-on spot/batch instances no longer required.",
+        "Monitor function cold starts and execution duration."
+      ],
+      "cloud_providers": [
+        "AWS",
+        "Azure",
+        "GCP"
+      ]
+    },
+    {
+      "title": "Migrate Storage Egress and CDN to Alternative Provider",
+      "service": "Networking",
+      "current_cost": 6000.0,
+      "potential_savings": 1200.0,
+      "recommendation_type": "alternative_provider",
+      "description": "Switch static content delivery and CDN peering to an alternative provider offering lower data transfer out fees.",
+      "implementation_effort": "medium",
+      "risk_level": "low",
+      "steps": [
+        "Evaluate alternative CDN providers with flat-rate or lower regional egress pricing in India.",
+        "Configure DNS CNAME records to point static assets to the new CDN.",
+        "Run a parallel test for a subset of users to verify latency and performance.",
+        "Complete the cutover and terminate the legacy CDN service."
+      ],
+      "cloud_providers": [
+        "Open Source",
+        "AWS",
+        "Cloudflare"
+      ]
+    }
+  ],
+  "summary": {
+    "total_potential_savings": 7370.0,
+    "savings_percentage": 34.1,
+    "recommendations_count": 8,
+    "high_impact_recommendations": 1,
+    "savings_disclaimer": "Potential savings are estimates, not guaranteed reductions."
+  }
+}

@@ -1,0 +1,134 @@
+[
+  {
+    "month": "2025-01",
+    "service": "Compute",
+    "resource_id": "app-svc-saas-analytics-prod-01",
+    "region": "centralindia",
+    "usage_type": "on-demand",
+    "usage_quantity": 744.0,
+    "unit": "hours",
+    "cost_inr": 6000.0,
+    "desc": "Azure App Service plan running FastAPI backend containers for primary tenant traffic."
+  },
+  {
+    "month": "2025-01",
+    "service": "Compute",
+    "resource_id": "app-svc-saas-analytics-prod-02",
+    "region": "centralindia",
+    "usage_type": "on-demand",
+    "usage_quantity": 744.0,
+    "unit": "hours",
+    "cost_inr": 6000.0,
+    "desc": "Secondary Azure App Service instance ensuring high availability for the SaaS platform."
+  },
+  {
+    "month": "2025-01",
+    "service": "Compute",
+    "resource_id": "vm-saas-worker-node-01",
+    "region": "centralindia",
+    "usage_type": "on-demand",
+    "usage_quantity": 300.0,
+    "unit": "hours",
+    "cost_inr": 1500.0,
+    "desc": "Dedicated worker node for processing asynchronous heavy analytics aggregation tasks."
+  },
+  {
+    "month": "2025-01",
+    "service": "Database",
+    "resource_id": "psql-saas-analytics-primary",
+    "region": "centralindia",
+    "usage_type": "managed-db",
+    "usage_quantity": 744.0,
+    "unit": "hours",
+    "cost_inr": 8000.0,
+    "desc": "Azure Database for PostgreSQL General Purpose primary instance for transactional workloads."
+  },
+  {
+    "month": "2025-01",
+    "service": "Database",
+    "resource_id": "psql-saas-analytics-replica",
+    "region": "centralindia",
+    "usage_type": "managed-db",
+    "usage_quantity": 744.0,
+    "unit": "hours",
+    "cost_inr": 4000.0,
+    "desc": "Read replica instance for Azure Database for PostgreSQL to handle analytics read load."
+  },
+  {
+    "month": "2025-01",
+    "service": "Storage",
+    "resource_id": "blob-saas-reports-hot",
+    "region": "centralindia",
+    "usage_type": "object-storage",
+    "usage_quantity": 300.0,
+    "unit": "GB",
+    "cost_inr": 800.0,
+    "desc": "Azure Blob Storage hot tier for active user export files and temporary attachments."
+  },
+  {
+    "month": "2025-01",
+    "service": "Storage",
+    "resource_id": "blob-saas-backups-archive",
+    "region": "centralindia",
+    "usage_type": "object-storage",
+    "usage_quantity": 800.0,
+    "unit": "GB",
+    "cost_inr": 600.0,
+    "desc": "Azure Blob Storage archive tier for long-term database backups and compliance."
+  },
+  {
+    "month": "2025-01",
+    "service": "Networking",
+    "resource_id": "lb-saas-frontend-ingress",
+    "region": "centralindia",
+    "usage_type": "requests",
+    "usage_quantity": 2500000.0,
+    "unit": "requests",
+    "cost_inr": 1200.0,
+    "desc": "Azure Load Balancer processing incoming HTTP/HTTPS requests for the React frontend."
+  },
+  {
+    "month": "2025-01",
+    "service": "Networking",
+    "resource_id": "lb-saas-data-egress",
+    "region": "centralindia",
+    "usage_type": "egress",
+    "usage_quantity": 900.0,
+    "unit": "GB",
+    "cost_inr": 2500.0,
+    "desc": "Data transfer out from Azure to internet serving dashboards to 25,000 active users."
+  },
+  {
+    "month": "2025-01",
+    "service": "Monitoring",
+    "resource_id": "monitor-saas-workspace",
+    "region": "centralindia",
+    "usage_type": "metrics",
+    "usage_quantity": 60.0,
+    "unit": "GB",
+    "cost_inr": 1800.0,
+    "desc": "Azure Monitor Log Analytics workspace for tenant telemetry and application logs."
+  },
+  {
+    "month": "2025-01",
+    "service": "Monitoring",
+    "resource_id": "monitor-saas-alerts",
+    "region": "centralindia",
+    "usage_type": "metrics",
+    "usage_quantity": 100000.0,
+    "unit": "requests",
+    "cost_inr": 600.0,
+    "desc": "Azure Monitor metric alerts and availability tests for high availability tracking."
+  },
+  {
+    "month": "2025-01",
+    "service": "Compute",
+    "resource_id": "app-svc-staging-slot",
+    "region": "centralindia",
+    "usage_type": "on-demand",
+    "usage_quantity": 150.0,
+    "unit": "hours",
+    "cost_inr": 1000.0,
+    "desc": "Staging deployment slot for FastAPI backend zero-downtime CI/CD validation."
+  }
+]

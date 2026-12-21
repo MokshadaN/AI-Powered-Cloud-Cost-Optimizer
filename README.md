@@ -101,6 +101,17 @@ Hi, I want to build a market analysis tool for e-commerce.The tool should track 
 - **Generated Billing:** `data/mock_billing.json` (12 records across Compute, Database, Monitoring, Networking, and Storage totaling `INR 2,500.00`)
 - **Generated Report:** `reports/cost_optimization_report.json` (`budget_variance: -500.0`, `is_over_budget: false`, 7 recommendations with estimated potential savings of `INR 1,380.00` / `55.2%` — treated strictly as estimates, not guaranteed reductions)
 
+### Complete Example Runs (`runs/`)
+
+Each folder under `runs/` contains the full end-to-end pipeline artifacts (`project_description.txt`, `project_profile.json`, `mock_billing.json`, `cost_optimization_report.json`, and `cost_optimization_report.html`):
+
+| Folder | Project | Mode | Cost vs Budget (INR) | Variance | Recommendations | Est. Potential Savings |
+| --- | --- | --- | --- | --- | --- | --- |
+| `runs/run1_food_delivery/` | Food Delivery App | cloud-agnostic | 21,615 / 25,000 | -3,385 (within) | 8 | INR 7,370 (34.10%) |
+| `runs/run2_saas_analytics_azure/` | SaaS Analytics Dashboard | azure | 34,000 / 35,000 | -1,000 (within) | 9 | INR 10,550 (31.03%) |
+| `runs/run3_ecommerce_within_budget/` | E-commerce Market Analysis Tool | cloud-agnostic | 2,500 / 3,000 | -500 (within) | 7 | INR 1,380 (55.20%) |
+| `runs/run4_video_portal_over_budget/` | 4K Video Transcoding and AI Captioning Platform | cloud-agnostic | 12,068 / 12,000 | +68 (over budget) | 6 | INR 2,598 (21.53%) |
+
 ## Architecture
 
 - `app/main.py` — CLI entry point and `--provider` argument parsing
@@ -117,6 +128,7 @@ Hi, I want to build a market analysis tool for e-commerce.The tool should track 
 - `app/utils/html_report.py` — HTML report renderer
 - `data/` — Sample project description, profile, and mock billing JSON
 - `reports/` — Sample cost optimization report JSON
+- `runs/` — Four complete end-to-end workflow runs (including Azure and over-budget examples with HTML reports)
 - `tests/` — Unit, CLI, bonus-feature, and feature-folder (`input.txt` / `expected_output.txt`) tests
 
 ## Tools Used

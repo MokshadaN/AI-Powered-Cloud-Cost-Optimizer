@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Food Delivery App - Cloud Cost Optimization Report</title>
+  <style>
+    body { font-family: Segoe UI, Arial, sans-serif; margin: 0; padding: 24px; background: #f5f7fb; color: #1f2937; }
+    .container { max-width: 980px; margin: 0 auto; }
+    h1, h2, h3 { margin-top: 0; }
+    .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin: 20px 0; }
+    .stat { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; }
+    .stat-label { font-size: 13px; color: #6b7280; }
+    .stat-value { font-size: 22px; font-weight: 700; margin-top: 6px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .badge-over, .badge-high { background: #fee2e2; color: #991b1b; }
+    .badge-ok, .badge-normal { background: #dcfce7; color: #166534; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; margin-bottom: 24px; }
+    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid #e5e7eb; }
+    th { background: #f9fafb; font-size: 13px; text-transform: uppercase; color: #4b5563; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; margin-bottom: 14px; }
+    .card-header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+    .pill { background: #e0e7ff; color: #3730a3; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .meta { display: flex; flex-wrap: wrap; gap: 14px; font-size: 14px; color: #374151; margin: 10px 0; }
+    .note { font-size: 13px; color: #4b5563; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Cloud Cost Optimization Report: Food Delivery App</h1>
+    <span class="badge badge-ok">Within Budget</span>
+    <div class="summary-grid">
+      <div class="stat">
+        <div class="stat-label">Total Monthly Cost</div>
+        <div class="stat-value">INR 21,615.00</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Monthly Budget</div>
+        <div class="stat-value">INR 25,000.00</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Budget Variance</div>
+        <div class="stat-value">INR -3,385.00</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Est. Potential Savings</div>
+        <div class="stat-value">INR 7,370.00 (34.10%)</div>
+      </div>
+    </div>
+    <h2>Cost by Service</h2>
+    <table>
+      <thead><tr><th>Service</th><th>Monthly Cost</th><th>Flag</th></tr></thead>
+      <tbody><tr><td>Database</td><td>INR 13,000.00</td><td><span class="badge badge-high">High</span></td></tr><tr><td>Networking</td><td>INR 6,000.00</td><td><span class="badge badge-high">High</span></td></tr><tr><td>Storage</td><td>INR 1,400.00</td><td><span class="badge badge-normal">Normal</span></td></tr><tr><td>Compute</td><td>INR 1,040.00</td><td><span class="badge badge-normal">Normal</span></td></tr><tr><td>Monitoring</td><td>INR 175.00</td><td><span class="badge badge-normal">Normal</span></td></tr></tbody>
+    </table>
+    <h2>Optimization Recommendations (8)</h2>
+    
+            <article class="card">
+              <div class="card-header">
+                <h3>1. Migrate Read Replica to Self-Managed Open Source PostgreSQL on Compute</h3>
+                <span class="pill">Database &middot; open_source</span>
+              </div>
+              <p>Replace the expensive managed database read-replica with a self-managed PostgreSQL instance running on cost-effective cloud compute or spot instances.</p>
+              <div class="meta">
+                <span><strong>Current Cost:</strong> INR 5,760.00</span>
+                <span><strong>Est. Potential Savings:</strong> INR 2,500.00</span>
+                <span><strong>Effort:</strong> medium</span>
+                <span><strong>Risk:</strong> medium</span>
+                <span><strong>Providers:</strong> AWS, Azure, GCP, Open Source</span>
+              </div>
+              <ul><li>Provision a low-cost compute instance in the same region.</li><li>Install and configure PostgreSQL with streaming replication from the primary database.</li><li>Update application connection strings to target the new replica for read operations.</li><li>Monitor replication lag and decommission the managed read replica.</li></ul>
+            </article>
+            
+            <article class="card">
+              <div class="card-header">
+                <h3>2. Optimize CDN Caching and Compress Static Assets</h3>
+                <span class="pill">Networking &middot; optimization</span>
+              </div>
+              <p>Reduce CDN egress costs by improving cache hit ratios, implementing aggressive image optimization, and utilizing gzip/brotli compression.</p>
+              <div class="meta">
+                <span><strong>Current Cost:</strong> INR 3,000.00</span>
+                <span><strong>Est. Potential Savings:</strong> INR 1,000.00</span>
+                <span><strong>Effort:</strong> low</span>
+                <span><strong>Risk:</strong> low</span>
+                <span><strong>Providers:</strong> AWS, Azure, GCP</span>
+              </div>
+              <ul><li>Audit current CDN cache hit ratios and TTL settings.</li><li>Enable Brotli or Gzip compression on the CDN for all text-based assets.</li><li>Implement image optimization pipelines for user-uploaded menu and profile images.</li><li>Review origin shield settings to minimize origin fetches.</li></ul>
+            </article>
+            
+            <article class="card">
+              <div class="card-header">
+                <h3>3. Right-Size Primary Database Instance Tier</h3>
+                <span class="pill">Database &middot; right_sizing</span>
+              </div>
+              <p>Analyze CPU and memory utilization of the primary database and downsize to a leaner instance type if current utilization is below 50%.</p>
+              <div class="meta">
+                <span><strong>Current Cost:</strong> INR 7,200.00</span>
+                <span><strong>Est. Potential Savings:</strong> INR 1,500.00</span>
+                <span><strong>Effort:</strong> low</span>
+                <span><strong>Risk:</strong> medium</span>
+                <span><strong>Providers:</strong> AWS, Azure, GCP</span>
+              </div>
+              <ul><li>Check CloudWatch/Monitoring metrics for CPU and memory usage on db-primary-001.</li><li>Select a lower database tier with sufficient IOPS and memory for 10,000 active users.</li><li>Perform the resizing during a scheduled maintenance window.</li><li>Validate query performance and database stability post-resize.</li></ul>
+            </article>
+            
+            <article class="card">
+              <div class="card-header">
+                <h3>4. Implement Object Storage Lifecycle Policies for Logs and Uploads</h3>
+                <span class="pill">Storage &middot; optimization</span>
+              </div>
+              <p>Move older analytics logs and infrequently accessed user uploads to colder, cheaper storage tiers or implement strict retention rules.</p>
+              <div class="meta">
+                <span><strong>Current Cost:</strong> INR 1,400.00</span>
+                <span><strong>Est. Potential Savings:</strong> INR 400.00</span>
+                <span><strong>Effort:</strong> low</span>
+                <span><strong>Risk:</strong> low</span>
+                <span><strong>Providers:</strong> AWS, Azure, GCP</span>
+              </div>
+              <ul><li>Identify objects older than 30 days in the logs bucket.</li><li>Apply object lifecycle rules to transition logs to Archive or Glacier storage classes.</li><li>Review user upload patterns and set up lifecycle rules for temporary or deleted media.</li><li>Verify that log querying tools still function with colder storage tiers.</li></ul>
+            </article>
+            
+            <article class="card">
+              <div class="card-header">
+                <h3>5. Adopt Open Source Grafana and Prometheus for Monitoring</h3>
+                <span class="pill">Monitoring &middot; open_source</span>
+              </div>
+              <p>Replace proprietary SaaS monitoring and log ingestion services with self-hosted Prometheus, Grafana, and Loki running on existing compute.</p>
+              <div class="meta">
+                <span><strong>Current Cost:</strong> INR 175.00</span>
+                <span><strong>Est. Potential Savings:</strong> INR 120.00</span>
+                <span><strong>Effort:</strong> medium</span>
+                <span><strong>Risk:</strong> low</span>
+                <span><strong>Providers:</strong> Open Source, AWS, Azure, GCP</span>
+              </div>
+              <ul><li>Deploy Prometheus and Grafana on the backend compute cluster.</li><li>Configure application endpoints to expose Prometheus metrics.</li><li>Set up Loki or Promtail for lightweight log ingestion.</li><li>Cancel subscriptions to proprietary monitoring SaaS tools once migration is verified.</li></ul>
+            </article>
+            
+            <article class="card">
+              <div class="card-header">
+                <h3>6. Leverage Cloud Free Tier and Promotional Credits for Non-Prod Environments</h3>
+                <span class="pill">Compute &middot; free_tier</span>
+              </div>
+              <p>Utilize cloud provider always-free tiers or startup credits for staging, testing, and CI/CD workloads.</p>
+              <div class="meta">
+                <span><strong>Current Cost:</strong> INR 1,040.00</span>
+                <span><strong>Est. Potential Savings:</strong> INR 300.00</span>
+                <span><strong>Effort:</strong> low</span>
+                <span><strong>Risk:</strong> low</span>
+                <span><strong>Providers:</strong> AWS, Azure, GCP</span>
+              </div>
+              <ul><li>Identify non-production workloads currently running on paid instances.</li><li>Migrate eligible staging and CI/CD runner workloads to cloud provider free-tier eligible instance types.</li><li>Apply for available startup or developer credit programs.</li><li>Set up billing alerts to catch any usage spilling out of free tier limits.</li></ul>
+            </article>
+            
+            <article class="card">
+              <div class="card-header">
+                <h3>7. Redesign Architecture Using Serverless Functions for Peak Traffic Spikes</h3>
+                <span class="pill">Compute &middot; architecture</span>
+              </div>
+              <p>Migrate sporadic batch processing and peak-hour API handlers to serverless functions (e.g., AWS Lambda) to pay only for exact execution time.</p>
+              <div class="meta">
+                <span><strong>Current Cost:</strong> INR 1,040.00</span>
+                <span><strong>Est. Potential Savings:</strong> INR 350.00</span>
+                <span><strong>Effort:</strong> high</span>
+                <span><strong>Risk:</strong> medium</span>
+                <span><strong>Providers:</strong> AWS, Azure, GCP</span>
+              </div>
+              <ul><li>Refactor order-matching batch jobs into serverless functions.</li><li>Set up API Gateway triggers for order processing endpoints during peak hours.</li><li>Remove dedicated always-on spot/batch instances no longer required.</li><li>Monitor function cold starts and execution duration.</li></ul>
+            </article>
+            
+            <article class="card">
+              <div class="card-header">
+                <h3>8. Migrate Storage Egress and CDN to Alternative Provider</h3>
+                <span class="pill">Networking &middot; alternative_provider</span>
+              </div>
+              <p>Switch static content delivery and CDN peering to an alternative provider offering lower data transfer out fees.</p>
+              <div class="meta">
+                <span><strong>Current Cost:</strong> INR 6,000.00</span>
+                <span><strong>Est. Potential Savings:</strong> INR 1,200.00</span>
+                <span><strong>Effort:</strong> medium</span>
+                <span><strong>Risk:</strong> low</span>
+                <span><strong>Providers:</strong> Open Source, AWS, Cloudflare</span>
+              </div>
+              <ul><li>Evaluate alternative CDN providers with flat-rate or lower regional egress pricing in India.</li><li>Configure DNS CNAME records to point static assets to the new CDN.</li><li>Run a parallel test for a subset of users to verify latency and performance.</li><li>Complete the cutover and terminate the legacy CDN service.</li></ul>
+            </article>
+            
+    <p class="note"><strong>Note:</strong> Potential savings are estimates, not guaranteed reductions.</p>
+  </div>
+</body>
+</html>

@@ -1,0 +1,173 @@
+{
+  "project_name": "E-commerce Market Analysis Tool",
+  "analysis": {
+    "total_monthly_cost": 2500.0,
+    "budget": 3000.0,
+    "budget_variance": -500.0,
+    "service_costs": {
+      "Compute": 1070.0,
+      "Database": 700.0,
+      "Networking": 400.0,
+      "Storage": 165.0,
+      "Monitoring": 165.0
+    },
+    "high_cost_services": {
+      "Compute": 1070.0,
+      "Database": 700.0
+    },
+    "is_over_budget": false
+  },
+  "recommendations": [
+    {
+      "title": "Consolidate and right‑size on‑demand EC2 instances",
+      "service": "Compute",
+      "current_cost": 1070.0,
+      "potential_savings": 300.0,
+      "recommendation_type": "right_sizing",
+      "description": "Combine the three always‑on EC2 instances into a single t3.medium, move the worker node to a spot instance, and decommission the idle staging server to reduce on‑demand charges.",
+      "implementation_effort": "medium",
+      "risk_level": "medium",
+      "steps": [
+        "Analyze CPU/memory utilization of the three instances over the past month.",
+        "Select an appropriate t3.medium size that covers peak load.",
+        "Create an AMI from the existing backend instance and launch the new consolidated instance.",
+        "Configure the worker node as a spot instance with fallback to on‑demand.",
+        "Terminate the original three instances and the staging server."
+      ],
+      "cloud_providers": [
+        "AWS"
+      ]
+    },
+    {
+      "title": "Leverage CloudWatch free tier and switch error tracking to open‑source",
+      "service": "Monitoring",
+      "current_cost": 165.0,
+      "potential_savings": 100.0,
+      "recommendation_type": "free_tier",
+      "description": "Use the 10 k custom‑metrics free allowance in CloudWatch and replace the paid error‑tracking service with a self‑hosted Sentry instance, eliminating recurring monitoring fees.",
+      "implementation_effort": "low",
+      "risk_level": "low",
+      "steps": [
+        "Identify metrics and logs that exceed the free tier limits.",
+        "Reduce custom metric granularity where possible.",
+        "Deploy Sentry on a small EC2 instance or use the free SaaS tier.",
+        "Redirect application error logs to the new Sentry endpoint.",
+        "Disable the paid CloudWatch error‑tracking subscription."
+      ],
+      "cloud_providers": [
+        "AWS"
+      ]
+    },
+    {
+      "title": "Migrate managed MongoDB to self‑managed community edition on EC2",
+      "service": "Database",
+      "current_cost": 700.0,
+      "potential_savings": 400.0,
+      "recommendation_type": "open_source",
+      "description": "Deploy MongoDB Community Edition on a modest EC2 instance and use automated snapshots to S3, removing the premium managed‑DB charge while keeping full control over the database.",
+      "implementation_effort": "high",
+      "risk_level": "medium",
+      "steps": [
+        "Provision a t3.medium EC2 instance in the same VPC.",
+        "Install MongoDB Community Edition and restore the latest backup.",
+        "Configure regular mongodump backups to an S3 bucket with lifecycle policies.",
+        "Update application connection strings to point to the new instance.",
+        "Decommission the managed MongoDB cluster and delete its backup storage."
+      ],
+      "cloud_providers": [
+        "AWS",
+        "Open Source"
+      ]
+    },
+    {
+      "title": "Enable S3 lifecycle policies and Intelligent‑Tiering",
+      "service": "Storage",
+      "current_cost": 165.0,
+      "potential_savings": 80.0,
+      "recommendation_type": "optimization",
+      "description": "Apply lifecycle rules to move objects older than 30 days to Intelligent‑Tiering or Glacier and purge log files after 90 days, cutting storage spend without affecting data availability.",
+      "implementation_effort": "low",
+      "risk_level": "low",
+      "steps": [
+        "Create a lifecycle policy for the market‑analysis‑exports bucket: 30‑day transition to Intelligent‑Tiering, 90‑day transition to Glacier.",
+        "Create a separate policy for the nginx‑logs‑archive bucket to delete objects after 90 days.",
+        "Enable versioning and MFA delete for critical buckets.",
+        "Monitor storage cost reports for the next billing cycle."
+      ],
+      "cloud_providers": [
+        "AWS"
+      ]
+    },
+    {
+      "title": "Replace AWS NAT gateway and ALB with Cloudflare and GCP Load Balancer",
+      "service": "Networking",
+      "current_cost": 400.0,
+      "potential_savings": 150.0,
+      "recommendation_type": "alternative_provider",
+      "description": "Route outbound traffic through Cloudflare's free CDN to reduce egress costs and switch the application load balancer to GCP's regional load balancer, which is cheaper per GB in the ap‑south‑1 equivalent region.",
+      "implementation_effort": "high",
+      "risk_level": "medium",
+      "steps": [
+        "Configure Cloudflare DNS and enable the free CDN for the domain.",
+        "Set up a Cloudflare Tunnel (Argo) to forward traffic to the existing Nginx proxy.",
+        "Deploy a GCP regional load balancer and point it to the same backend pool.",
+        "Update security groups and routing tables to remove the AWS NAT gateway.",
+        "Validate latency and egress billing after migration."
+      ],
+      "cloud_providers": [
+        "AWS",
+        "GCP",
+        "Open Source"
+      ]
+    },
+    {
+      "title": "Adopt serverless functions for scheduled scraping jobs",
+      "service": "Compute",
+      "current_cost": 200.0,
+      "potential_savings": 150.0,
+      "recommendation_type": "architecture",
+      "description": "Replace the always‑on worker EC2 instance with AWS Lambda triggered by EventBridge, paying only for execution time and eliminating the 200 INR monthly compute charge.",
+      "implementation_effort": "medium",
+      "risk_level": "low",
+      "steps": [
+        "Package the scraping script as a Lambda function.",
+        "Create an EventBridge rule to invoke the function on the required schedule.",
+        "Allocate appropriate memory and timeout settings based on test runs.",
+        "Add necessary IAM permissions for S3 and external API access.",
+        "Decommission the worker EC2 instance after successful testing."
+      ],
+      "cloud_providers": [
+        "AWS"
+      ]
+    },
+    {
+      "title": "Scale down primary MongoDB instance or switch to serverless tier",
+      "service": "Database",
+      "current_cost": 600.0,
+      "potential_savings": 200.0,
+      "recommendation_type": "right_sizing",
+      "description": "Move from the current provisioned MongoDB cluster to a smaller instance size or to a serverless tier that auto‑scales with actual usage, reducing the managed‑DB cost.",
+      "implementation_effort": "medium",
+      "risk_level": "medium",
+      "steps": [
+        "Review average CPU, memory, and IOPS metrics of the current cluster.",
+        "Select a smaller instance class (e.g., db.t3.medium) that meets the observed load.",
+        "If supported, enable the serverless option and set appropriate usage caps.",
+        "Migrate data to the new tier using a live replica set.",
+        "Monitor performance for two weeks before decommissioning the larger cluster."
+      ],
+      "cloud_providers": [
+        "AWS",
+        "Azure",
+        "GCP"
+      ]
+    }
+  ],
+  "summary": {
+    "total_potential_savings": 1380.0,
+    "savings_percentage": 55.2,
+    "recommendations_count": 7,
+    "high_impact_recommendations": 2,
+    "savings_disclaimer": "Potential savings are estimates, not guaranteed reductions."
+  }
+}

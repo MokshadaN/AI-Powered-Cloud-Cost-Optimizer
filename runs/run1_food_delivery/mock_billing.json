@@ -1,0 +1,167 @@
+[
+  {
+    "month": "2025-01",
+    "service": "Compute",
+    "resource_id": "compute-backend-001",
+    "region": "ap-south-1",
+    "usage_type": "on-demand",
+    "usage_quantity": 120.0,
+    "unit": "hours",
+    "cost_inr": 600.0,
+    "desc": "Node.js backend server handling API requests for food ordering"
+  },
+  {
+    "month": "2025-01",
+    "service": "Compute",
+    "resource_id": "compute-spot-002",
+    "region": "india-west",
+    "usage_type": "spot",
+    "usage_quantity": 80.0,
+    "unit": "hours",
+    "cost_inr": 240.0,
+    "desc": "Spot instances for auto‑scaling during peak order spikes"
+  },
+  {
+    "month": "2025-01",
+    "service": "Compute",
+    "resource_id": "compute-batch-003",
+    "region": "ap-south-1",
+    "usage_type": "batch",
+    "usage_quantity": 50.0,
+    "unit": "hours",
+    "cost_inr": 200.0,
+    "desc": "Batch jobs for order matching and delivery route optimization"
+  },
+  {
+    "month": "2025-01",
+    "service": "Database",
+    "resource_id": "db-primary-001",
+    "region": "ap-south-1",
+    "usage_type": "managed-db",
+    "usage_quantity": 720.0,
+    "unit": "hours",
+    "cost_inr": 7200.0,
+    "desc": "Primary PostgreSQL instance storing user, order, and restaurant data"
+  },
+  {
+    "month": "2025-01",
+    "service": "Database",
+    "resource_id": "db-replica-001",
+    "region": "india-west",
+    "usage_type": "managed-db",
+    "usage_quantity": 720.0,
+    "unit": "hours",
+    "cost_inr": 5760.0,
+    "desc": "Read‑replica PostgreSQL for high‑availability query scaling"
+  },
+  {
+    "month": "2025-01",
+    "service": "Database",
+    "resource_id": "db-snapshot-001",
+    "region": "ap-south-1",
+    "usage_type": "snapshot-storage",
+    "usage_quantity": 100.0,
+    "unit": "GB",
+    "cost_inr": 40.0,
+    "desc": "Daily snapshots of primary database for disaster recovery"
+  },
+  {
+    "month": "2025-01",
+    "service": "Storage",
+    "resource_id": "storage-uploads-001",
+    "region": "india-west",
+    "usage_type": "object-storage",
+    "usage_quantity": 2000.0,
+    "unit": "GB",
+    "cost_inr": 1000.0,
+    "desc": "Object storage for user‑uploaded images and menu photos"
+  },
+  {
+    "month": "2025-01",
+    "service": "Storage",
+    "resource_id": "storage-static-001",
+    "region": "ap-south-1",
+    "usage_type": "object-storage",
+    "usage_quantity": 500.0,
+    "unit": "GB",
+    "cost_inr": 250.0,
+    "desc": "Static assets (CSS, JS, icons) served via CDN"
+  },
+  {
+    "month": "2025-01",
+    "service": "Storage",
+    "resource_id": "storage-logs-001",
+    "region": "india-west",
+    "usage_type": "object-storage",
+    "usage_quantity": 300.0,
+    "unit": "GB",
+    "cost_inr": 150.0,
+    "desc": "Analytics and event logs retained for 30 days"
+  },
+  {
+    "month": "2025-01",
+    "service": "Networking",
+    "resource_id": "network-cdn-egress-001",
+    "region": "ap-south-1",
+    "usage_type": "egress",
+    "usage_quantity": 1500.0,
+    "unit": "GB",
+    "cost_inr": 3000.0,
+    "desc": "CDN data transfer for serving static content to end users"
+  },
+  {
+    "month": "2025-01",
+    "service": "Networking",
+    "resource_id": "network-api-egress-001",
+    "region": "india-west",
+    "usage_type": "egress",
+    "usage_quantity": 500.0,
+    "unit": "GB",
+    "cost_inr": 1000.0,
+    "desc": "Outbound API traffic from backend to mobile clients"
+  },
+  {
+    "month": "2025-01",
+    "service": "Networking",
+    "resource_id": "network-lb-data-001",
+    "region": "ap-south-1",
+    "usage_type": "load-balancer",
+    "usage_quantity": 2000.0,
+    "unit": "GB",
+    "cost_inr": 2000.0,
+    "desc": "Load balancer processed traffic for high‑availability routing"
+  },
+  {
+    "month": "2025-01",
+    "service": "Monitoring",
+    "resource_id": "monitor-uptime-001",
+    "region": "india-west",
+    "usage_type": "metrics",
+    "usage_quantity": 500000.0,
+    "unit": "points",
+    "cost_inr": 50.0,
+    "desc": "Uptime monitoring metrics for all services"
+  },
+  {
+    "month": "2025-01",
+    "service": "Monitoring",
+    "resource_id": "monitor-logs-001",
+    "region": "ap-south-1",
+    "usage_type": "log-ingestion",
+    "usage_quantity": 200.0,
+    "unit": "GB",
+    "cost_inr": 100.0,
+    "desc": "Centralized log ingestion for application and database logs"
+  },
+  {
+    "month": "2025-01",
+    "service": "Monitoring",
+    "resource_id": "monitor-apm-001",
+    "region": "india-west",
+    "usage_type": "traces",
+    "usage_quantity": 500000.0,
+    "unit": "traces",
+    "cost_inr": 25.0,
+    "desc": "Application performance monitoring traces for Node.js services"
+  }
+]

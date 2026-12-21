@@ -1,0 +1,4 @@
+We are building a food delivery app for 10,000 users per month with real-time order tracking and peak-hour spikes.
+Budget: 25000 INR per month.
+Tech stack: Node.js backend, PostgreSQL primary and read replica, object storage for restaurant images, CDN, uptime monitoring, and analytics.
+Non-functional requirements: high availability, scalability, cost efficiency, uptime monitoring.

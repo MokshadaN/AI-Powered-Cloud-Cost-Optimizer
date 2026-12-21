@@ -1,0 +1,212 @@
+{
+  "project_name": "SaaS Analytics Dashboard",
+  "analysis": {
+    "total_monthly_cost": 34000.0,
+    "budget": 35000.0,
+    "budget_variance": -1000.0,
+    "service_costs": {
+      "Compute": 14500.0,
+      "Database": 12000.0,
+      "Networking": 3700.0,
+      "Monitoring": 2400.0,
+      "Storage": 1400.0
+    },
+    "high_cost_services": {
+      "Compute": 14500.0,
+      "Database": 12000.0
+    },
+    "is_over_budget": false
+  },
+  "recommendations": [
+    {
+      "title": "Resize Azure App Service plans to B1 tier",
+      "service": "Compute",
+      "current_cost": 12000.0,
+      "potential_savings": 2400.0,
+      "recommendation_type": "right_sizing",
+      "description": "Both production App Service plans are using Standard tier. Moving to the B1 (Basic) tier matches current CPU/memory usage and reduces hourly rates while still meeting SLA for the current load.",
+      "implementation_effort": "medium",
+      "risk_level": "low",
+      "steps": [
+        "Analyze CPU and memory metrics for the two App Service instances over the past month.",
+        "Create a new B1 tier App Service plan in the same region.",
+        "Migrate each app to the new plan during a low‑traffic window.",
+        "Validate response times and error rates post‑migration.",
+        "Delete the old Standard tier plans to stop billing."
+      ],
+      "cloud_providers": [
+        "Azure"
+      ]
+    },
+    {
+      "title": "Convert worker VM to Azure Reserved VM instance",
+      "service": "Compute",
+      "current_cost": 1500.0,
+      "potential_savings": 450.0,
+      "recommendation_type": "optimization",
+      "description": "The dedicated worker node runs 24/7 on an on‑demand VM. Purchasing a 1‑year Reserved Instance for the same size yields ~30% cost reduction.",
+      "implementation_effort": "low",
+      "risk_level": "low",
+      "steps": [
+        "Identify the VM size (e.g., D2s_v3) used by the worker node.",
+        "Purchase a 1‑year Reserved Instance for that size in the central India region.",
+        "Apply the reservation to the existing VM or recreate the VM using the reserved SKU.",
+        "Monitor the job processing to ensure performance is unchanged."
+      ],
+      "cloud_providers": [
+        "Azure"
+      ]
+    },
+    {
+      "title": "Migrate PostgreSQL to Azure Flexible Server with auto‑scale and replica consolidation",
+      "service": "Database",
+      "current_cost": 12000.0,
+      "potential_savings": 3000.0,
+      "recommendation_type": "architecture",
+      "description": "Azure Database for PostgreSQL Flexible Server offers burstable compute and the ability to combine primary and read replica workloads, reducing over‑provisioned capacity.",
+      "implementation_effort": "high",
+      "risk_level": "medium",
+      "steps": [
+        "Provision a Flexible Server in the same region with a burstable tier matching current peak usage.",
+        "Enable auto‑scale for compute and storage.",
+        "Migrate data from the managed General Purpose instance using Azure Database Migration Service.",
+        "Configure read‑only routing to the same server instead of a separate replica.",
+        "Validate application connectivity and performance, then decommission the old instances."
+      ],
+      "cloud_providers": [
+        "Azure"
+      ]
+    },
+    {
+      "title": "Archive cold data to Azure Cool tier or GCP Nearline",
+      "service": "Storage",
+      "current_cost": 600.0,
+      "potential_savings": 300.0,
+      "recommendation_type": "optimization",
+      "description": "The 800 GB archive bucket is stored in Azure Hot tier. Moving it to Cool tier (or GCP Nearline) cuts storage cost by ~50% while keeping data readily accessible for compliance restores.",
+      "implementation_effort": "low",
+      "risk_level": "low",
+      "steps": [
+        "Identify objects older than 30 days that are not frequently accessed.",
+        "Create a lifecycle policy to transition those blobs to Cool tier.",
+        "Alternatively, copy the data to a GCP Nearline bucket and delete the Azure copies.",
+        "Verify data integrity after transition.",
+        "Update backup scripts to write new archives to the chosen tier."
+      ],
+      "cloud_providers": [
+        "Azure",
+        "GCP"
+      ]
+    },
+    {
+      "title": "Leverage Azure Monitor free tier and tighten log retention",
+      "service": "Monitoring",
+      "current_cost": 1800.0,
+      "potential_savings": 900.0,
+      "recommendation_type": "free_tier",
+      "description": "Azure Monitor provides 5 GB of free log ingestion per month. Adjusting retention policies and filtering unnecessary logs brings most usage into the free allowance.",
+      "implementation_effort": "low",
+      "risk_level": "low",
+      "steps": [
+        "Review Log Analytics queries to identify low‑value logs.",
+        "Create a data collection rule that excludes those logs from ingestion.",
+        "Set retention for non‑critical logs to 30 days instead of 365 days.",
+        "Monitor monthly ingestion to ensure it stays below the 5 GB free limit.",
+        "Remove or downgrade the Log Analytics workspace once savings are confirmed."
+      ],
+      "cloud_providers": [
+        "Azure"
+      ]
+    },
+    {
+      "title": "Eliminate unused staging slot or convert to free deployment slot",
+      "service": "Compute",
+      "current_cost": 1000.0,
+      "potential_savings": 1000.0,
+      "recommendation_type": "free_tier",
+      "description": "The staging slot consumes on‑demand compute hours. Using Azure App Service deployment slots (free) or removing the slot eliminates this cost.",
+      "implementation_effort": "low",
+      "risk_level": "low",
+      "steps": [
+        "Confirm that CI/CD pipelines can work with a single production slot.",
+        "If a slot is still needed, enable a free deployment slot within the existing App Service plan.",
+        "Migrate any remaining staging resources to the free slot.",
+        "Delete the dedicated staging App Service to stop billing."
+      ],
+      "cloud_providers": [
+        "Azure"
+      ]
+    },
+    {
+      "title": "Introduce CDN for static assets to cut egress bandwidth",
+      "service": "Networking",
+      "current_cost": 2500.0,
+      "potential_savings": 500.0,
+      "recommendation_type": "optimization",
+      "description": "Serving React static files and exported reports via Azure CDN (or CloudFront) caches content at edge locations, reducing outbound data transfer from the load balancer.",
+      "implementation_effort": "medium",
+      "risk_level": "low",
+      "steps": [
+        "Create an Azure CDN profile linked to the Blob Storage container holding static assets.",
+        "Update the frontend URLs to point to the CDN endpoint.",
+        "Configure cache rules to maximize hit ratio for infrequently changing assets.",
+        "Monitor egress metrics to verify reduction.",
+        "Adjust CDN pricing tier if needed."
+      ],
+      "cloud_providers": [
+        "Azure",
+        "AWS",
+        "GCP"
+      ]
+    },
+    {
+      "title": "Replace Azure Monitor alerts with open‑source Prometheus + Alertmanager",
+      "service": "Monitoring",
+      "current_cost": 600.0,
+      "potential_savings": 500.0,
+      "recommendation_type": "open_source",
+      "description": "Metric alerts are billed per request. Deploying Prometheus for metric collection and Alertmanager for notifications eliminates those per‑request charges.",
+      "implementation_effort": "medium",
+      "risk_level": "medium",
+      "steps": [
+        "Deploy a Prometheus server on a small Azure VM or Azure Kubernetes Service.",
+        "Configure it to scrape metrics from the FastAPI application and Azure Monitor exporters.",
+        "Set up Alertmanager with the required notification channels (email, Slack).",
+        "Migrate existing alert rules to Prometheus rule files.",
+        "Decommission Azure Monitor alert resources after validation."
+      ],
+      "cloud_providers": [
+        "Azure",
+        "Open Source"
+      ]
+    },
+    {
+      "title": "Consider GCP Cloud SQL for PostgreSQL as an alternative provider",
+      "service": "Database",
+      "current_cost": 12000.0,
+      "potential_savings": 1500.0,
+      "recommendation_type": "alternative_provider",
+      "description": "GCP Cloud SQL offers comparable managed PostgreSQL with lower per‑hour pricing in the asia‑south1 region. A pilot migration can validate cost and performance benefits.",
+      "implementation_effort": "high",
+      "risk_level": "medium",
+      "steps": [
+        "Create a Cloud SQL PostgreSQL instance in asia‑south1 with similar compute size.",
+        "Export the Azure PostgreSQL data using pg_dump and import into Cloud SQL.",
+        "Update application connection strings to point to the new endpoint.",
+        "Run performance and latency tests against the GCP instance.",
+        "If results are satisfactory, plan a phased cut‑over and decommission Azure DB."
+      ],
+      "cloud_providers": [
+        "GCP",
+        "Azure"
+      ]
+    }
+  ],
+  "summary": {
+    "total_potential_savings": 10550.0,
+    "savings_percentage": 31.03,
+    "recommendations_count": 9,
+    "high_impact_recommendations": 0,
+    "savings_disclaimer": "Potential savings are estimates, not guaranteed reductions."
+  }
+}

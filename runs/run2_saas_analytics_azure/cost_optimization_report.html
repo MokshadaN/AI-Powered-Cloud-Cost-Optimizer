@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SaaS Analytics Dashboard - Cloud Cost Optimization Report</title>
+  <style>
+    body { font-family: Segoe UI, Arial, sans-serif; margin: 0; padding: 24px; background: #f5f7fb; color: #1f2937; }
+    .container { max-width: 980px; margin: 0 auto; }
+    h1, h2, h3 { margin-top: 0; }
+    .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin: 20px 0; }
+    .stat { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; }
+    .stat-label { font-size: 13px; color: #6b7280; }
+    .stat-value { font-size: 22px; font-weight: 700; margin-top: 6px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .badge-over, .badge-high { background: #fee2e2; color: #991b1b; }
+    .badge-ok, .badge-normal { background: #dcfce7; color: #166534; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; margin-bottom: 24px; }
+    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid #e5e7eb; }
+    th { background: #f9fafb; font-size: 13px; text-transform: uppercase; color: #4b5563; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; margin-bottom: 14px; }
+    .card-header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+    .pill { background: #e0e7ff; color: #3730a3; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .meta { display: flex; flex-wrap: wrap; gap: 14px; font-size: 14px; color: #374151; margin: 10px 0; }
+    .note { font-size: 13px; color: #4b5563; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Cloud Cost Optimization Report: SaaS Analytics Dashboard</h1>
+    <span class="badge badge-ok">Within Budget</span>
+    <div class="summary-grid">
+      <div class="stat">
+        <div class="stat-label">Total Monthly Cost</div>
+        <div class="stat-value">INR 34,000.00</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Monthly Budget</div>
+        <div class="stat-value">INR 35,000.00</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Budget Variance</div>
+        <div class="stat-value">INR -1,000.00</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Est. Potential Savings</div>
+        <div class="stat-value">INR 10,550.00 (31.03%)</div>
+      </div>
+    </div>
+    <h2>Cost by Service</h2>
+    <table>
+      <thead><tr><th>Service</th><th>Monthly Cost</th><th>Flag</th></tr></thead>
+      <tbody><tr><td>Compute</td><td>INR 14,500.00</td><td><span class="badge badge-high">High</span></td></tr><tr><td>Database</td><td>INR 12,000.00</td><td><span class="badge badge-high">High</span></td></tr><tr><td>Networking</td><td>INR 3,700.00</td><td><span class="badge badge-normal">Normal</span></td></tr><tr><td>Monitoring</td><td>INR 2,400.00</td><td><span class="badge badge-normal">Normal</span></td></tr><tr><td>Storage</td><td>INR 1,400.00</td><td><span class="badge badge-normal">Normal</span></td></tr></tbody>
+    </table>
+    <h2>Optimization Recommendations (9)</h2>
+    
+            <article class="card">
+              <div class="card-header">
+                <h3>1. Resize Azure App Service plans to B1 tier</h3>
+                <span class="pill">Compute &middot; right_sizing</span>
+              </div>
+              <p>Both production App Service plans are using Standard tier. Moving to the B1 (Basic) tier matches current CPU/memory usage and reduces hourly rates while still meeting SLA for the current load.</p>
+              <div class="meta">
+                <span><strong>Current Cost:</strong> INR 12,000.00</span>
+                <span><strong>Est. Potential Savings:</strong> INR 2,400.00</span>
+                <span><strong>Effort:</strong> medium</span>
+                <span><strong>Risk:</strong> low</span>
+                <span><strong>Providers:</strong> Azure</span>
+              </div>
+              <ul><li>Analyze CPU and memory metrics for the two App Service instances over the past month.</li><li>Create a new B1 tier App Service plan in the same region.</li><li>Migrate each app to the new plan during a low‑traffic window.</li><li>Validate response times and error rates post‑migration.</li><li>Delete the old Standard tier plans to stop billing.</li></ul>
+            </article>
+            
+            <article class="card">
+              <div class="card-header">
+                <h3>2. Convert worker VM to Azure Reserved VM instance</h3>
+                <span class="pill">Compute &middot; optimization</span>
+              </div>
+              <p>The dedicated worker node runs 24/7 on an on‑demand VM. Purchasing a 1‑year Reserved Instance for the same size yields ~30% cost reduction.</p>
+              <div class="meta">
+                <span><strong>Current Cost:</strong> INR 1,500.00</span>
+                <span><strong>Est. Potential Savings:</strong> INR 450.00</span>
+                <span><strong>Effort:</strong> low</span>
+                <span><strong>Risk:</strong> low</span>
+                <span><strong>Providers:</strong> Azure</span>
+              </div>
+              <ul><li>Identify the VM size (e.g., D2s_v3) used by the worker node.</li><li>Purchase a 1‑year Reserved Instance for that size in the central India region.</li><li>Apply the reservation to the existing VM or recreate the VM using the reserved SKU.</li><li>Monitor the job processing to ensure performance is unchanged.</li></ul>
+            </article>
+            
+            <article class="card">
+              <div class="card-header">
+                <h3>3. Migrate PostgreSQL to Azure Flexible Server with auto‑scale and replica consolidation</h3>
+                <span class="pill">Database &middot; architecture</span>
+              </div>
+              <p>Azure Database for PostgreSQL Flexible Server offers burstable compute and the ability to combine primary and read replica workloads, reducing over‑provisioned capacity.</p>
+              <div class="meta">
+                <span><strong>Current Cost:</strong> INR 12,000.00</span>
+                <span><strong>Est. Potential Savings:</strong> INR 3,000.00</span>
+                <span><strong>Effort:</strong> high</span>
+                <span><strong>Risk:</strong> medium</span>
+                <span><strong>Providers:</strong> Azure</span>
+              </div>
+              <ul><li>Provision a Flexible Server in the same region with a burstable tier matching current peak usage.</li><li>Enable auto‑scale for compute and storage.</li><li>Migrate data from the managed General Purpose instance using Azure Database Migration Service.</li><li>Configure read‑only routing to the same server instead of a separate replica.</li><li>Validate application connectivity and performance, then decommission the old instances.</li></ul>
+            </article>
+            
+            <article class="card">
+              <div class="card-header">
+                <h3>4. Archive cold data to Azure Cool tier or GCP Nearline</h3>
+                <span class="pill">Storage &middot; optimization</span>
+              </div>
+              <p>The 800 GB archive bucket is stored in Azure Hot tier. Moving it to Cool tier (or GCP Nearline) cuts storage cost by ~50% while keeping data readily accessible for compliance restores.</p>
+              <div class="meta">
+                <span><strong>Current Cost:</strong> INR 600.00</span>
+                <span><strong>Est. Potential Savings:</strong> INR 300.00</span>
+                <span><strong>Effort:</strong> low</span>
+                <span><strong>Risk:</strong> low</span>
+                <span><strong>Providers:</strong> Azure, GCP</span>
+              </div>
+              <ul><li>Identify objects older than 30 days that are not frequently accessed.</li><li>Create a lifecycle policy to transition those blobs to Cool tier.</li><li>Alternatively, copy the data to a GCP Nearline bucket and delete the Azure copies.</li><li>Verify data integrity after transition.</li><li>Update backup scripts to write new archives to the chosen tier.</li></ul>
+            </article>
+            
+            <article class="card">
+              <div class="card-header">
+                <h3>5. Leverage Azure Monitor free tier and tighten log retention</h3>
+                <span class="pill">Monitoring &middot; free_tier</span>
+              </div>
+              <p>Azure Monitor provides 5 GB of free log ingestion per month. Adjusting retention policies and filtering unnecessary logs brings most usage into the free allowance.</p>
+              <div class="meta">
+                <span><strong>Current Cost:</strong> INR 1,800.00</span>
+                <span><strong>Est. Potential Savings:</strong> INR 900.00</span>
+                <span><strong>Effort:</strong> low</span>
+                <span><strong>Risk:</strong> low</span>
+                <span><strong>Providers:</strong> Azure</span>
+              </div>
+              <ul><li>Review Log Analytics queries to identify low‑value logs.</li><li>Create a data collection rule that excludes those logs from ingestion.</li><li>Set retention for non‑critical logs to 30 days instead of 365 days.</li><li>Monitor monthly ingestion to ensure it stays below the 5 GB free limit.</li><li>Remove or downgrade the Log Analytics workspace once savings are confirmed.</li></ul>
+            </article>
+            
+            <article class="card">
+              <div class="card-header">
+                <h3>6. Eliminate unused staging slot or convert to free deployment slot</h3>
+                <span class="pill">Compute &middot; free_tier</span>
+              </div>
+              <p>The staging slot consumes on‑demand compute hours. Using Azure App Service deployment slots (free) or removing the slot eliminates this cost.</p>
+              <div class="meta">
+                <span><strong>Current Cost:</strong> INR 1,000.00</span>
+                <span><strong>Est. Potential Savings:</strong> INR 1,000.00</span>
+                <span><strong>Effort:</strong> low</span>
+                <span><strong>Risk:</strong> low</span>
+                <span><strong>Providers:</strong> Azure</span>
+              </div>
+              <ul><li>Confirm that CI/CD pipelines can work with a single production slot.</li><li>If a slot is still needed, enable a free deployment slot within the existing App Service plan.</li><li>Migrate any remaining staging resources to the free slot.</li><li>Delete the dedicated staging App Service to stop billing.</li></ul>
+            </article>
+            
+            <article class="card">
+              <div class="card-header">
+                <h3>7. Introduce CDN for static assets to cut egress bandwidth</h3>
+                <span class="pill">Networking &middot; optimization</span>
+              </div>
+              <p>Serving React static files and exported reports via Azure CDN (or CloudFront) caches content at edge locations, reducing outbound data transfer from the load balancer.</p>
+              <div class="meta">
+                <span><strong>Current Cost:</strong> INR 2,500.00</span>
+                <span><strong>Est. Potential Savings:</strong> INR 500.00</span>
+                <span><strong>Effort:</strong> medium</span>
+                <span><strong>Risk:</strong> low</span>
+                <span><strong>Providers:</strong> Azure, AWS, GCP</span>
+              </div>
+              <ul><li>Create an Azure CDN profile linked to the Blob Storage container holding static assets.</li><li>Update the frontend URLs to point to the CDN endpoint.</li><li>Configure cache rules to maximize hit ratio for infrequently changing assets.</li><li>Monitor egress metrics to verify reduction.</li><li>Adjust CDN pricing tier if needed.</li></ul>
+            </article>
+            
+            <article class="card">
+              <div class="card-header">
+                <h3>8. Replace Azure Monitor alerts with open‑source Prometheus + Alertmanager</h3>
+                <span class="pill">Monitoring &middot; open_source</span>
+              </div>
+              <p>Metric alerts are billed per request. Deploying Prometheus for metric collection and Alertmanager for notifications eliminates those per‑request charges.</p>
+              <div class="meta">
+                <span><strong>Current Cost:</strong> INR 600.00</span>
+                <span><strong>Est. Potential Savings:</strong> INR 500.00</span>
+                <span><strong>Effort:</strong> medium</span>
+                <span><strong>Risk:</strong> medium</span>
+                <span><strong>Providers:</strong> Azure, Open Source</span>
+              </div>
+              <ul><li>Deploy a Prometheus server on a small Azure VM or Azure Kubernetes Service.</li><li>Configure it to scrape metrics from the FastAPI application and Azure Monitor exporters.</li><li>Set up Alertmanager with the required notification channels (email, Slack).</li><li>Migrate existing alert rules to Prometheus rule files.</li><li>Decommission Azure Monitor alert resources after validation.</li></ul>
+            </article>
+            
+            <article class="card">
+              <div class="card-header">
+                <h3>9. Consider GCP Cloud SQL for PostgreSQL as an alternative provider</h3>
+                <span class="pill">Database &middot; alternative_provider</span>
+              </div>
+              <p>GCP Cloud SQL offers comparable managed PostgreSQL with lower per‑hour pricing in the asia‑south1 region. A pilot migration can validate cost and performance benefits.</p>
+              <div class="meta">
+                <span><strong>Current Cost:</strong> INR 12,000.00</span>
+                <span><strong>Est. Potential Savings:</strong> INR 1,500.00</span>
+                <span><strong>Effort:</strong> high</span>
+                <span><strong>Risk:</strong> medium</span>
+                <span><strong>Providers:</strong> GCP, Azure</span>
+              </div>
+              <ul><li>Create a Cloud SQL PostgreSQL instance in asia‑south1 with similar compute size.</li><li>Export the Azure PostgreSQL data using pg_dump and import into Cloud SQL.</li><li>Update application connection strings to point to the new endpoint.</li><li>Run performance and latency tests against the GCP instance.</li><li>If results are satisfactory, plan a phased cut‑over and decommission Azure DB.</li></ul>
+            </article>
+            
+    <p class="note"><strong>Note:</strong> Potential savings are estimates, not guaranteed reductions.</p>
+  </div>
+</body>
+</html>

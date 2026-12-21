@@ -1,0 +1,4 @@
+We are building a 4K video transcoding and AI captioning platform with GPU workers, high-volume egress, and 24/7 production monitoring.
+Budget: 12000 INR per month.
+Tech stack: Python FastAPI, GPU compute workers, PostgreSQL cluster with read replica, multi-terabyte object storage, global CDN, and centralized logging.
+Non-functional requirements: high availability, low latency, uptime monitoring.

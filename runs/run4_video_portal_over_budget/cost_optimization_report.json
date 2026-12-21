@@ -1,0 +1,155 @@
+{
+  "project_name": "4K Video Transcoding and AI Captioning Platform",
+  "analysis": {
+    "total_monthly_cost": 12068.0,
+    "budget": 12000.0,
+    "budget_variance": 68.0,
+    "service_costs": {
+      "Compute": 6048.0,
+      "Networking": 2350.0,
+      "Database": 2160.0,
+      "Storage": 1200.0,
+      "Monitoring": 310.0
+    },
+    "high_cost_services": {
+      "Compute": 6048.0
+    },
+    "is_over_budget": true
+  },
+  "recommendations": [
+    {
+      "title": "Migrate GPU workers to spot instances",
+      "service": "Compute",
+      "current_cost": 5760.0,
+      "potential_savings": 1728.0,
+      "recommendation_type": "right_sizing",
+      "description": "Switch the four on‑demand GPU workers to spot/preemptible instances and enable automatic fallback to on‑demand only when spot capacity is unavailable.",
+      "implementation_effort": "medium",
+      "risk_level": "medium",
+      "steps": [
+        "Identify equivalent spot instance types in the chosen cloud (e.g., AWS p3/p4 spot, Azure NC Spot, GCP Preemptible GPUs).",
+        "Create launch templates with spot pricing and set max price thresholds.",
+        "Configure instance groups with mixed on‑demand and spot capacity.",
+        "Test fail‑over handling for spot interruptions.",
+        "Monitor cost and performance for two weeks and adjust max price if needed."
+      ],
+      "cloud_providers": [
+        "AWS",
+        "Azure",
+        "GCP"
+      ]
+    },
+    {
+      "title": "Leverage free tier for metrics collection",
+      "service": "Monitoring",
+      "current_cost": 70.0,
+      "potential_savings": 70.0,
+      "recommendation_type": "free_tier",
+      "description": "Use the free tier of managed monitoring services (e.g., CloudWatch Metrics, Azure Monitor Metrics, GCP Cloud Monitoring) for the 70,000 metric points collected each month.",
+      "implementation_effort": "low",
+      "risk_level": "low",
+      "steps": [
+        "Enable the provider's free‑tier metric ingestion limits.",
+        "Retag or rename custom metrics to fall under the free‑tier quota.",
+        "Validate that alerting thresholds remain functional.",
+        "Deactivate any paid metric ingestion pipelines."
+      ],
+      "cloud_providers": [
+        "AWS",
+        "Azure",
+        "GCP"
+      ]
+    },
+    {
+      "title": "Replace managed log storage with open‑source Loki",
+      "service": "Monitoring",
+      "current_cost": 160.0,
+      "potential_savings": 150.0,
+      "recommendation_type": "open_source",
+      "description": "Deploy Loki (or Grafana Loki) on existing compute resources to store logs instead of paying for managed log storage, reducing storage costs while keeping queryability.",
+      "implementation_effort": "medium",
+      "risk_level": "low",
+      "steps": [
+        "Provision a small CPU instance or use an existing idle node for Loki.",
+        "Configure Fluent Bit/Fluentd to ship logs to Loki.",
+        "Set retention policies matching current compliance needs.",
+        "Validate log retrieval and alert pipelines.",
+        "Decommission the managed log‑storage service."
+      ],
+      "cloud_providers": [
+        "Open Source"
+      ]
+    },
+    {
+      "title": "Enable CDN edge caching and video compression to cut egress",
+      "service": "Networking",
+      "current_cost": 1750.0,
+      "potential_savings": 300.0,
+      "recommendation_type": "optimization",
+      "description": "Activate aggressive edge‑caching rules and transcode videos to more efficient codecs (e.g., AV1/H.265) before delivery, lowering outbound data transfer.",
+      "implementation_effort": "low",
+      "risk_level": "low",
+      "steps": [
+        "Configure CDN cache‑control headers for longer TTL on static video assets.",
+        "Enable CDN compression and HTTP/2 where supported.",
+        "Integrate a transcoding step that outputs H.265/AV1 for compatible browsers.",
+        "Monitor egress volume for two weeks and adjust cache policies."
+      ],
+      "cloud_providers": [
+        "AWS",
+        "Azure",
+        "GCP"
+      ]
+    },
+    {
+      "title": "Migrate infrequently accessed video backups to lower‑cost archival storage",
+      "service": "Storage",
+      "current_cost": 200.0,
+      "potential_savings": 150.0,
+      "recommendation_type": "alternative_provider",
+      "description": "Move the 400 GB backup bucket to an archival tier (e.g., AWS Glacier, Azure Archive Blob, GCP Coldline) which offers 70‑80 % lower per‑GB pricing for data that is rarely accessed.",
+      "implementation_effort": "medium",
+      "risk_level": "low",
+      "steps": [
+        "Create a lifecycle rule that transitions objects older than 30 days to the archival tier.",
+        "Verify retrieval time meets disaster‑recovery SLAs.",
+        "Update backup scripts to write directly to the archival bucket.",
+        "Delete the original standard‑tier backup after successful migration."
+      ],
+      "cloud_providers": [
+        "AWS",
+        "Azure",
+        "GCP"
+      ]
+    },
+    {
+      "title": "Implement auto‑scaling and idle shutdown for CPU API instance",
+      "service": "Compute",
+      "current_cost": 288.0,
+      "potential_savings": 200.0,
+      "recommendation_type": "architecture",
+      "description": "Configure the FastAPI backend to run in an auto‑scaling group that scales to zero during off‑peak hours, eliminating unnecessary on‑demand CPU hours.",
+      "implementation_effort": "medium",
+      "risk_level": "low",
+      "steps": [
+        "Containerize the FastAPI service (Docker).",
+        "Deploy to a serverless container platform (e.g., AWS Fargate, Azure Container Apps, GCP Cloud Run).",
+        "Set minimum instances to 0 and define CPU‑based scaling thresholds.",
+        "Add health‑check endpoints to ensure rapid warm‑up.",
+        "Monitor latency and adjust scaling policies to maintain SLA."
+      ],
+      "cloud_providers": [
+        "AWS",
+        "Azure",
+        "GCP"
+      ]
+    }
+  ],
+  "summary": {
+    "total_potential_savings": 2598.0,
+    "savings_percentage": 21.53,
+    "recommendations_count": 6,
+    "high_impact_recommendations": 1,
+    "savings_disclaimer": "Potential savings are estimates, not guaranteed reductions."
+  }
+}

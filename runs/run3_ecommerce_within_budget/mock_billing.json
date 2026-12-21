@@ -1,0 +1,134 @@
+[
+  {
+    "month": "2025-01",
+    "service": "Compute",
+    "resource_id": "i-08a7b6c5d4e3f2a1b",
+    "region": "ap-south-1",
+    "usage_type": "on-demand",
+    "usage_quantity": 744.0,
+    "unit": "hours",
+    "cost_inr": 450.0,
+    "desc": "Node.js backend API server instance"
+  },
+  {
+    "month": "2025-01",
+    "service": "Compute",
+    "resource_id": "i-09f8e7d6c5b4a3f2e",
+    "region": "ap-south-1",
+    "usage_type": "on-demand",
+    "usage_quantity": 744.0,
+    "unit": "hours",
+    "cost_inr": 350.0,
+    "desc": "React frontend hosting and SSR runtime instance"
+  },
+  {
+    "month": "2025-01",
+    "service": "Compute",
+    "resource_id": "i-01a2b3c4d5e6f7a8b",
+    "region": "ap-south-1",
+    "usage_type": "on-demand",
+    "usage_quantity": 300.0,
+    "unit": "hours",
+    "cost_inr": 200.0,
+    "desc": "Worker node for scheduled e-commerce web scraping jobs"
+  },
+  {
+    "month": "2025-01",
+    "service": "Database",
+    "resource_id": "mongo-prod-cluster-01",
+    "region": "ap-south-1",
+    "usage_type": "managed-db",
+    "usage_quantity": 744.0,
+    "unit": "hours",
+    "cost_inr": 600.0,
+    "desc": "Primary MongoDB cluster for product sales catalog"
+  },
+  {
+    "month": "2025-01",
+    "service": "Database",
+    "resource_id": "mongo-backup-storage-01",
+    "region": "ap-south-1",
+    "usage_type": "managed-db",
+    "usage_quantity": 50.0,
+    "unit": "GB",
+    "cost_inr": 100.0,
+    "desc": "Automated daily snapshot storage for MongoDB"
+  },
+  {
+    "month": "2025-01",
+    "service": "Storage",
+    "resource_id": "market-analysis-exports-bucket",
+    "region": "ap-south-1",
+    "usage_type": "object-storage",
+    "usage_quantity": 80.0,
+    "unit": "GB",
+    "cost_inr": 120.0,
+    "desc": "Object storage for monthly product trend reports"
+  },
+  {
+    "month": "2025-01",
+    "service": "Storage",
+    "resource_id": "nginx-logs-archive",
+    "region": "ap-south-1",
+    "usage_type": "object-storage",
+    "usage_quantity": 30.0,
+    "unit": "GB",
+    "cost_inr": 45.0,
+    "desc": "Archive bucket for Nginx access and error logs"
+  },
+  {
+    "month": "2025-01",
+    "service": "Networking",
+    "resource_id": "nat-gw-market-tool",
+    "region": "ap-south-1",
+    "usage_type": "egress",
+    "usage_quantity": 35.0,
+    "unit": "GB",
+    "cost_inr": 150.0,
+    "desc": "External data transfer out for API responses"
+  },
+  {
+    "month": "2025-01",
+    "service": "Networking",
+    "resource_id": "load-balancer-prod",
+    "region": "ap-south-1",
+    "usage_type": "lb-hours",
+    "usage_quantity": 744.0,
+    "unit": "hours",
+    "cost_inr": 250.0,
+    "desc": "Application load balancer managing Nginx proxy traffic"
+  },
+  {
+    "month": "2025-01",
+    "service": "Monitoring",
+    "resource_id": "cloud-watch-metrics-prod",
+    "region": "ap-south-1",
+    "usage_type": "metrics",
+    "usage_quantity": 100000.0,
+    "unit": "requests",
+    "cost_inr": 90.0,
+    "desc": "Custom metrics tracking for backend services"
+  },
+  {
+    "month": "2025-01",
+    "service": "Monitoring",
+    "resource_id": "error-tracking-service",
+    "region": "ap-south-1",
+    "usage_type": "events",
+    "usage_quantity": 50000.0,
+    "unit": "requests",
+    "cost_inr": 75.0,
+    "desc": "Error tracking and exception logging for Node.js API"
+  },
+  {
+    "month": "2025-01",
+    "service": "Compute",
+    "resource_id": "staging-server-01",
+    "region": "ap-south-1",
+    "usage_type": "on-demand",
+    "usage_quantity": 100.0,
+    "unit": "hours",
+    "cost_inr": 70.0,
+    "desc": "Staging environment for pre-release testing"
+  }
+]

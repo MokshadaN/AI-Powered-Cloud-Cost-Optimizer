@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>4K Video Transcoding and AI Captioning Platform - Cloud Cost Optimization Report</title>
+  <style>
+    body { font-family: Segoe UI, Arial, sans-serif; margin: 0; padding: 24px; background: #f5f7fb; color: #1f2937; }
+    .container { max-width: 980px; margin: 0 auto; }
+    h1, h2, h3 { margin-top: 0; }
+    .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin: 20px 0; }
+    .stat { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; }
+    .stat-label { font-size: 13px; color: #6b7280; }
+    .stat-value { font-size: 22px; font-weight: 700; margin-top: 6px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .badge-over, .badge-high { background: #fee2e2; color: #991b1b; }
+    .badge-ok, .badge-normal { background: #dcfce7; color: #166534; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; margin-bottom: 24px; }
+    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid #e5e7eb; }
+    th { background: #f9fafb; font-size: 13px; text-transform: uppercase; color: #4b5563; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; margin-bottom: 14px; }
+    .card-header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+    .pill { background: #e0e7ff; color: #3730a3; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .meta { display: flex; flex-wrap: wrap; gap: 14px; font-size: 14px; color: #374151; margin: 10px 0; }
+    .note { font-size: 13px; color: #4b5563; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Cloud Cost Optimization Report: 4K Video Transcoding and AI Captioning Platform</h1>
+    <span class="badge badge-over">Over Budget</span>
+    <div class="summary-grid">
+      <div class="stat">
+        <div class="stat-label">Total Monthly Cost</div>
+        <div class="stat-value">INR 12,068.00</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Monthly Budget</div>
+        <div class="stat-value">INR 12,000.00</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Budget Variance</div>
+        <div class="stat-value">INR +68.00</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Est. Potential Savings</div>
+        <div class="stat-value">INR 2,598.00 (21.53%)</div>
+      </div>
+    </div>
+    <h2>Cost by Service</h2>
+    <table>
+      <thead><tr><th>Service</th><th>Monthly Cost</th><th>Flag</th></tr></thead>
+      <tbody><tr><td>Compute</td><td>INR 6,048.00</td><td><span class="badge badge-high">High</span></td></tr><tr><td>Networking</td><td>INR 2,350.00</td><td><span class="badge badge-normal">Normal</span></td></tr><tr><td>Database</td><td>INR 2,160.00</td><td><span class="badge badge-normal">Normal</span></td></tr><tr><td>Storage</td><td>INR 1,200.00</td><td><span class="badge badge-normal">Normal</span></td></tr><tr><td>Monitoring</td><td>INR 310.00</td><td><span class="badge badge-normal">Normal</span></td></tr></tbody>
+    </table>
+    <h2>Optimization Recommendations (6)</h2>
+    
+            <article class="card">
+              <div class="card-header">
+                <h3>1. Migrate GPU workers to spot instances</h3>
+                <span class="pill">Compute &middot; right_sizing</span>
+              </div>
+              <p>Switch the four on‑demand GPU workers to spot/preemptible instances and enable automatic fallback to on‑demand only when spot capacity is unavailable.</p>
+              <div class="meta">
+                <span><strong>Current Cost:</strong> INR 5,760.00</span>
+                <span><strong>Est. Potential Savings:</strong> INR 1,728.00</span>
+                <span><strong>Effort:</strong> medium</span>
+                <span><strong>Risk:</strong> medium</span>
+                <span><strong>Providers:</strong> AWS, Azure, GCP</span>
+              </div>
+              <ul><li>Identify equivalent spot instance types in the chosen cloud (e.g., AWS p3/p4 spot, Azure NC Spot, GCP Preemptible GPUs).</li><li>Create launch templates with spot pricing and set max price thresholds.</li><li>Configure instance groups with mixed on‑demand and spot capacity.</li><li>Test fail‑over handling for spot interruptions.</li><li>Monitor cost and performance for two weeks and adjust max price if needed.</li></ul>
+            </article>
+            
+            <article class="card">
+              <div class="card-header">
+                <h3>2. Leverage free tier for metrics collection</h3>
+                <span class="pill">Monitoring &middot; free_tier</span>
+              </div>
+              <p>Use the free tier of managed monitoring services (e.g., CloudWatch Metrics, Azure Monitor Metrics, GCP Cloud Monitoring) for the 70,000 metric points collected each month.</p>
+              <div class="meta">
+                <span><strong>Current Cost:</strong> INR 70.00</span>
+                <span><strong>Est. Potential Savings:</strong> INR 70.00</span>
+                <span><strong>Effort:</strong> low</span>
+                <span><strong>Risk:</strong> low</span>
+                <span><strong>Providers:</strong> AWS, Azure, GCP</span>
+              </div>
+              <ul><li>Enable the provider&#x27;s free‑tier metric ingestion limits.</li><li>Retag or rename custom metrics to fall under the free‑tier quota.</li><li>Validate that alerting thresholds remain functional.</li><li>Deactivate any paid metric ingestion pipelines.</li></ul>
+            </article>
+            
+            <article class="card">
+              <div class="card-header">
+                <h3>3. Replace managed log storage with open‑source Loki</h3>
+                <span class="pill">Monitoring &middot; open_source</span>
+              </div>
+              <p>Deploy Loki (or Grafana Loki) on existing compute resources to store logs instead of paying for managed log storage, reducing storage costs while keeping queryability.</p>
+              <div class="meta">
+                <span><strong>Current Cost:</strong> INR 160.00</span>
+                <span><strong>Est. Potential Savings:</strong> INR 150.00</span>
+                <span><strong>Effort:</strong> medium</span>
+                <span><strong>Risk:</strong> low</span>
+                <span><strong>Providers:</strong> Open Source</span>
+              </div>
+              <ul><li>Provision a small CPU instance or use an existing idle node for Loki.</li><li>Configure Fluent Bit/Fluentd to ship logs to Loki.</li><li>Set retention policies matching current compliance needs.</li><li>Validate log retrieval and alert pipelines.</li><li>Decommission the managed log‑storage service.</li></ul>
+            </article>
+            
+            <article class="card">
+              <div class="card-header">
+                <h3>4. Enable CDN edge caching and video compression to cut egress</h3>
+                <span class="pill">Networking &middot; optimization</span>
+              </div>
+              <p>Activate aggressive edge‑caching rules and transcode videos to more efficient codecs (e.g., AV1/H.265) before delivery, lowering outbound data transfer.</p>
+              <div class="meta">
+                <span><strong>Current Cost:</strong> INR 1,750.00</span>
+                <span><strong>Est. Potential Savings:</strong> INR 300.00</span>
+                <span><strong>Effort:</strong> low</span>
+                <span><strong>Risk:</strong> low</span>
+                <span><strong>Providers:</strong> AWS, Azure, GCP</span>
+              </div>
+              <ul><li>Configure CDN cache‑control headers for longer TTL on static video assets.</li><li>Enable CDN compression and HTTP/2 where supported.</li><li>Integrate a transcoding step that outputs H.265/AV1 for compatible browsers.</li><li>Monitor egress volume for two weeks and adjust cache policies.</li></ul>
+            </article>
+            
+            <article class="card">
+              <div class="card-header">
+                <h3>5. Migrate infrequently accessed video backups to lower‑cost archival storage</h3>
+                <span class="pill">Storage &middot; alternative_provider</span>
+              </div>
+              <p>Move the 400 GB backup bucket to an archival tier (e.g., AWS Glacier, Azure Archive Blob, GCP Coldline) which offers 70‑80 % lower per‑GB pricing for data that is rarely accessed.</p>
+              <div class="meta">
+                <span><strong>Current Cost:</strong> INR 200.00</span>
+                <span><strong>Est. Potential Savings:</strong> INR 150.00</span>
+                <span><strong>Effort:</strong> medium</span>
+                <span><strong>Risk:</strong> low</span>
+                <span><strong>Providers:</strong> AWS, Azure, GCP</span>
+              </div>
+              <ul><li>Create a lifecycle rule that transitions objects older than 30 days to the archival tier.</li><li>Verify retrieval time meets disaster‑recovery SLAs.</li><li>Update backup scripts to write directly to the archival bucket.</li><li>Delete the original standard‑tier backup after successful migration.</li></ul>
+            </article>
+            
+            <article class="card">
+              <div class="card-header">
+                <h3>6. Implement auto‑scaling and idle shutdown for CPU API instance</h3>
+                <span class="pill">Compute &middot; architecture</span>
+              </div>
+              <p>Configure the FastAPI backend to run in an auto‑scaling group that scales to zero during off‑peak hours, eliminating unnecessary on‑demand CPU hours.</p>
+              <div class="meta">
+                <span><strong>Current Cost:</strong> INR 288.00</span>
+                <span><strong>Est. Potential Savings:</strong> INR 200.00</span>
+                <span><strong>Effort:</strong> medium</span>
+                <span><strong>Risk:</strong> low</span>
+                <span><strong>Providers:</strong> AWS, Azure, GCP</span>
+              </div>
+              <ul><li>Containerize the FastAPI service (Docker).</li><li>Deploy to a serverless container platform (e.g., AWS Fargate, Azure Container Apps, GCP Cloud Run).</li><li>Set minimum instances to 0 and define CPU‑based scaling thresholds.</li><li>Add health‑check endpoints to ensure rapid warm‑up.</li><li>Monitor latency and adjust scaling policies to maintain SLA.</li></ul>
+            </article>
+            
+    <p class="note"><strong>Note:</strong> Potential savings are estimates, not guaranteed reductions.</p>
+  </div>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "Food Delivery App",
+  "budget_inr_per_month": 25000,
+  "description": "Food delivery app for 10,000 users per month featuring real-time order tracking and handling peak-hour spikes.",
+  "tech_stack": {
+    "backend": "Node.js",
+    "primary_database": "PostgreSQL",
+    "database_replica": "PostgreSQL read replica",
+    "storage": "Object storage",
+    "cdn": "CDN",
+    "monitoring": "Uptime monitoring",
+    "analytics": "Analytics"
+  },
+  "non_functional_requirements": [
+    "high availability",
+    "scalability",
+    "cost efficiency",
+    "uptime monitoring"
+  ]
+}

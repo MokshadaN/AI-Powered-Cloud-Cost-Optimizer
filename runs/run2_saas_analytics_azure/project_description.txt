@@ -1,0 +1,4 @@
+We need a multi-tenant SaaS analytics dashboard for 25,000 monthly active users hosted on Microsoft Azure.
+Monthly budget: 35000 INR.
+Tech stack: FastAPI backend on Azure App Service, React frontend, Azure Database for PostgreSQL, Azure Blob Storage, Azure Load Balancer, and Azure Monitor.
+Non-functional requirements: high availability, observability, cost optimization.

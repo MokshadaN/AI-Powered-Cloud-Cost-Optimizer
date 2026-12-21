@@ -1,0 +1,167 @@
+[
+  {
+    "month": "2025-01",
+    "service": "Compute",
+    "resource_id": "gpu-worker-01",
+    "region": "ap-south-1",
+    "usage_type": "gpu-on-demand",
+    "usage_quantity": 720.0,
+    "unit": "hours",
+    "cost_inr": 1440.0,
+    "desc": "GPU compute worker for 4K video transcoding"
+  },
+  {
+    "month": "2025-01",
+    "service": "Compute",
+    "resource_id": "gpu-worker-02",
+    "region": "ap-south-1",
+    "usage_type": "gpu-on-demand",
+    "usage_quantity": 720.0,
+    "unit": "hours",
+    "cost_inr": 1440.0,
+    "desc": "GPU compute worker for AI captioning inference"
+  },
+  {
+    "month": "2025-01",
+    "service": "Compute",
+    "resource_id": "gpu-worker-03",
+    "region": "ap-south-1",
+    "usage_type": "gpu-on-demand",
+    "usage_quantity": 720.0,
+    "unit": "hours",
+    "cost_inr": 1440.0,
+    "desc": "GPU compute worker handling batch transcoding pipelines"
+  },
+  {
+    "month": "2025-01",
+    "service": "Compute",
+    "resource_id": "gpu-worker-04",
+    "region": "ap-south-1",
+    "usage_type": "gpu-on-demand",
+    "usage_quantity": 720.0,
+    "unit": "hours",
+    "cost_inr": 1440.0,
+    "desc": "GPU compute worker for real‑time caption generation"
+  },
+  {
+    "month": "2025-01",
+    "service": "Compute",
+    "resource_id": "api-cpu-instance",
+    "region": "ap-south-1",
+    "usage_type": "on-demand",
+    "usage_quantity": 720.0,
+    "unit": "hours",
+    "cost_inr": 288.0,
+    "desc": "CPU instance running FastAPI backend services"
+  },
+  {
+    "month": "2025-01",
+    "service": "Database",
+    "resource_id": "postgres-primary",
+    "region": "ap-south-1",
+    "usage_type": "managed-db",
+    "usage_quantity": 720.0,
+    "unit": "hours",
+    "cost_inr": 1440.0,
+    "desc": "Primary PostgreSQL instance for metadata storage"
+  },
+  {
+    "month": "2025-01",
+    "service": "Database",
+    "resource_id": "postgres-replica",
+    "region": "ap-south-1",
+    "usage_type": "managed-db-replica",
+    "usage_quantity": 720.0,
+    "unit": "hours",
+    "cost_inr": 720.0,
+    "desc": "Read replica to provide high‑availability queries"
+  },
+  {
+    "month": "2025-01",
+    "service": "Storage",
+    "resource_id": "video-bucket-primary",
+    "region": "india-west",
+    "usage_type": "object-storage",
+    "usage_quantity": 2000.0,
+    "unit": "GB-month",
+    "cost_inr": 1000.0,
+    "desc": "Primary bucket storing raw and transcoded 4K videos"
+  },
+  {
+    "month": "2025-01",
+    "service": "Storage",
+    "resource_id": "video-bucket-backup",
+    "region": "india-west",
+    "usage_type": "object-storage-backup",
+    "usage_quantity": 400.0,
+    "unit": "GB-month",
+    "cost_inr": 200.0,
+    "desc": "Backup bucket for disaster‑recovery of video assets"
+  },
+  {
+    "month": "2025-01",
+    "service": "Networking",
+    "resource_id": "data-egress",
+    "region": "ap-south-1",
+    "usage_type": "egress",
+    "usage_quantity": 350.0,
+    "unit": "GB",
+    "cost_inr": 1750.0,
+    "desc": "Outbound data transfer to CDN and end‑users"
+  },
+  {
+    "month": "2025-01",
+    "service": "Networking",
+    "resource_id": "cdn-cache",
+    "region": "global",
+    "usage_type": "cdn-cache",
+    "usage_quantity": 2000000.0,
+    "unit": "requests",
+    "cost_inr": 300.0,
+    "desc": "Cache hits served from global CDN"
+  },
+  {
+    "month": "2025-01",
+    "service": "Networking",
+    "resource_id": "app-load-balancer",
+    "region": "ap-south-1",
+    "usage_type": "lb-hours",
+    "usage_quantity": 720.0,
+    "unit": "hours",
+    "cost_inr": 300.0,
+    "desc": "Application load balancer distributing API traffic"
+  },
+  {
+    "month": "2025-01",
+    "service": "Monitoring",
+    "resource_id": "prometheus-metrics",
+    "region": "ap-south-1",
+    "usage_type": "metrics",
+    "usage_quantity": 70000.0,
+    "unit": "metrics",
+    "cost_inr": 70.0,
+    "desc": "Prometheus metrics collection for system health"
+  },
+  {
+    "month": "2025-01",
+    "service": "Monitoring",
+    "resource_id": "central-logs",
+    "region": "ap-south-1",
+    "usage_type": "log-storage",
+    "usage_quantity": 80.0,
+    "unit": "GB",
+    "cost_inr": 160.0,
+    "desc": "Centralized logging storage for application logs"
+  },
+  {
+    "month": "2025-01",
+    "service": "Monitoring",
+    "resource_id": "uptime-alerts",
+    "region": "ap-south-1",
+    "usage_type": "alerts",
+    "usage_quantity": 80.0,
+    "unit": "alerts",
+    "cost_inr": 80.0,
+    "desc": "Alert notifications for uptime and latency monitoring"
+  }
+]
