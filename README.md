@@ -81,13 +81,23 @@ python -m app.main --provider gcp
 - **Option 4:** Export the report to `.json`, `.txt`, or `.html` (by file path or typing `json`, `txt`, or `html`).
 - **Option 5:** Exit the application.
 
+### Additional: Web Frontend (Optional)
+
+In addition to the CLI, you can run a lightweight browser UI powered by Python's built-in HTTP server (no extra packages required):
+
+```powershell
+python -m app.web
+```
+
+Then open http://127.0.0.1:8000 in your browser (or specify `--host` and `--port`, e.g. `python -m app.web --port 8080`). From the UI you can enter a project description, pick a billing mode (`cloud-agnostic`, `aws`, `azure`, `gcp`), run the full pipeline, inspect service cost bars, recommendations, and billing records, and download `.json`, `.txt`, or `.html` reports.
+
 ## Running Tests
 
 ```powershell
 python -m pytest -v
 ```
 
-Feature test inputs and expected outputs are organized under `tests/test1_profile_extraction_1/` through `tests/test8_error_handling_1/`, executed by `tests/test_feature_cases.py` alongside unit and CLI tests (54 tests total).
+Feature test inputs and expected outputs are organized under `tests/test1_profile_extraction_1/` through `tests/test8_error_handling_1/`, executed by `tests/test_feature_cases.py` alongside unit, CLI, and web tests (57 tests total).
 
 ## Sample Input & Output
 
@@ -213,6 +223,8 @@ Each folder under `runs/` contains the full end-to-end pipeline artifacts (`proj
 
 - `app/main.py` — CLI entry point and `--provider` argument parsing
 - `app/cli.py` — Menu loop, report formatting, and `.json`/`.txt`/`.html` export
+- `app/web.py` — Lightweight HTTP server and `/api/state`, `/api/analyze`, `/api/export` endpoints
+- `app/web_ui.html` — Single-page browser frontend for running analyses and viewing/exporting reports
 - `app/config.py` — `.env` settings and provider fallback chain (`Settings`)
 - `app/llm/client.py` — `httpx`-based chat completions client with retry and provider fallback
 - `app/llm/prompts.py` — Prompt builders for profile extraction, synthetic billing, and recommendations

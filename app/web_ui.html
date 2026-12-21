@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Cloud Cost Optimizer</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --ok-bg: #dcfce7;
+      --ok-fg: #166534;
+      --over-bg: #fee2e2;
+      --over-fg: #991b1b;
+      --pill-bg: #e0e7ff;
+      --pill-fg: #3730a3;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 1060px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    h1 { margin: 0; font-size: 26px; }
+    .subtitle { color: var(--muted); font-size: 14px; margin-top: 2px; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    label { display: block; font-weight: 600; margin-bottom: 8px; font-size: 14px; }
+    textarea {
+      width: 100%;
+      min-height: 110px;
+      padding: 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      resize: vertical;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    select, button, a.btn-link {
+      font-family: inherit;
+      font-size: 14px;
+      border-radius: 8px;
+      padding: 9px 14px;
+    }
+    select {
+      border: 1px solid #d1d5db;
+      background: #fff;
+      color: var(--text);
+    }
+    button {
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    button:hover:not(:disabled) { background: var(--primary-hover); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    a.btn-link {
+      text-decoration: none;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: #f9fafb;
+      font-weight: 500;
+    }
+    a.btn-link:hover { background: #f3f4f6; }
+    a.btn-link.disabled { pointer-events: none; opacity: 0.45; }
+    .status-line {
+      margin-top: 12px;
+      font-size: 14px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 22px;
+    }
+    .status-line.error { color: var(--over-fg); font-weight: 600; }
+    .spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid #cbd5e1;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+    .spinner.active { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .kpi-label { font-size: 12px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.04em; }
+    .kpi-value { font-size: 22px; font-weight: 700; margin-top: 6px; }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-fg); }
+    .badge-over { background: var(--over-bg); color: var(--over-fg); }
+    .badge-pill { background: var(--pill-bg); color: var(--pill-fg); }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .chip {
+      background: #f3f4f6;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 13px;
+    }
+    .bar-row { margin-bottom: 10px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 4px; }
+    .bar-track { height: 9px; background: #e5e7eb; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--primary); border-radius: 999px; }
+    .bar-fill.high { background: #dc2626; }
+    .rec-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 12px;
+      background: #fcfcfd;
+    }
+    .rec-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .rec-title { font-weight: 700; font-size: 16px; margin: 0; }
+    .rec-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 13px;
+      color: #374151;
+      margin: 8px 0;
+    }
+    ul { margin: 8px 0 0 18px; padding: 0; font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    th { background: #f9fafb; font-weight: 600; color: #374151; }
+    .table-wrap { overflow-x: auto; }
+    .hidden { display: none; }
+    .disclaimer { font-size: 13px; color: var(--muted); margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>AI Cloud Cost Optimizer</h1>
+        <div class="subtitle">Extract project profiles, generate synthetic billing, analyze budget variance, and review optimization steps.</div>
+      </div>
+      <span id="budget-badge" class="badge badge-pill">Ready</span>
+    </header>
+
+    <section class="panel">
+      <label for="description">Project Description</label>
+      <textarea id="description" placeholder="Describe your app, monthly budget in INR, tech stack, and non-functional requirements..."></textarea>
+      <div class="controls">
+        <div class="control-group">
+          <label for="provider" style="margin:0;">Billing Mode:</label>
+          <select id="provider">
+            <option value="cloud-agnostic">Cloud-Agnostic</option>
+            <option value="aws">AWS</option>
+            <option value="azure">Azure</option>
+            <option value="gcp">GCP</option>
+          </select>
+          <button id="run-btn" type="button">Run Complete Cost Analysis</button>
+        </div>
+        <div class="control-group">
+          <a id="exp-json" class="btn-link disabled" href="/api/export?format=json">Export JSON</a>
+          <a id="exp-txt" class="btn-link disabled" href="/api/export?format=txt">Export TXT</a>
+          <a id="exp-html" class="btn-link disabled" href="/api/export?format=html">Export HTML</a>
+        </div>
+      </div>
+      <div id="status-line" class="status-line">
+        <span id="spinner" class="spinner"></span>
+        <span id="status-text">Load an existing analysis or enter a new description to begin.</span>
+      </div>
+    </section>
+
+    <div id="results" class="hidden">
+      <section class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Total Monthly Cost</div>
+          <div id="kpi-cost" class="kpi-value">-</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Monthly Budget</div>
+          <div id="kpi-budget" class="kpi-value">-</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Budget Variance</div>
+          <div id="kpi-variance" class="kpi-value">-</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Est. Potential Savings</div>
+          <div id="kpi-savings" class="kpi-value">-</div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 style="margin-top:0;font-size:18px;">Project Profile</h2>
+        <div id="profile-summary"></div>
+        <div id="profile-chips" class="chips"></div>
+      </section>
+
+      <section class="panel">
+        <h2 style="margin-top:0;font-size:18px;">Cost by Service</h2>
+        <div id="service-bars"></div>
+      </section>
+
+      <section class="panel">
+        <h2 id="rec-heading" style="margin-top:0;font-size:18px;">Optimization Recommendations</h2>
+        <div id="recommendations-list"></div>
+        <div id="disclaimer" class="disclaimer"></div>
+      </section>
+
+      <section class="panel">
+        <h2 id="billing-heading" style="margin-top:0;font-size:18px;">Synthetic Billing Records</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Month</th>
+                <th>Service</th>
+                <th>Resource ID</th>
+                <th>Region</th>
+                <th>Usage</th>
+                <th>Cost (INR)</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody id="billing-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const el = (id) => document.getElementById(id);
+    const fmtInr = (val) => "INR " + Number(val || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function setBusy(busy, message, isError = false) {
+      el("run-btn").disabled = busy;
+      el("spinner").classList.toggle("active", busy);
+      el("status-line").classList.toggle("error", isError);
+      el("status-text").textContent = message;
+    }
+
+    function setExportEnabled(enabled) {
+      ["exp-json", "exp-txt", "exp-html"].forEach((id) => {
+        el(id).classList.toggle("disabled", !enabled);
+      });
+    }
+
+    function clearChildren(node) {
+      while (node.firstChild) node.removeChild(node.firstChild);
+    }
+
+    function renderState(data) {
+      if (typeof data.description === "string" && data.description.trim()) {
+        el("description").value = data.description.trim();
+      }
+      const report = data.report;
+      const profile = data.profile;
+      const billing = data.billing || [];
+
+      if (!report) {
+        el("results").classList.add("hidden");
+        setExportEnabled(false);
+        return;
+      }
+
+      el("results").classList.remove("hidden");
+      setExportEnabled(true);
+
+      const analysis = report.analysis;
+      const summary = report.summary || {};
+      const badge = el("budget-badge");
+      badge.textContent = analysis.is_over_budget ? "Over Budget" : "Within Budget";
+      badge.className = "badge " + (analysis.is_over_budget ? "badge-over" : "badge-ok");
+
+      el("kpi-cost").textContent = fmtInr(analysis.total_monthly_cost);
+      el("kpi-budget").textContent = fmtInr(analysis.budget);
+      const sign = analysis.budget_variance >= 0 ? "+" : "";
+      el("kpi-variance").textContent = sign + fmtInr(analysis.budget_variance);
+      const sav = Number(summary.total_potential_savings || 0);
+      const pct = Number(summary.savings_percentage || 0).toFixed(2);
+      el("kpi-savings").textContent = fmtInr(sav) + " (" + pct + "%)";
+
+      const profSum = el("profile-summary");
+      profSum.textContent = (profile ? profile.name : report.project_name) + (profile && profile.description ? " — " + profile.description : "");
+      const chips = el("profile-chips");
+      clearChildren(chips);
+      if (profile && profile.tech_stack) {
+        Object.entries(profile.tech_stack).forEach(([k, v]) => {
+          const span = document.createElement("span");
+          span.className = "chip";
+          span.textContent = k + ": " + v;
+          chips.appendChild(span);
+        });
+      }
+      if (profile && Array.isArray(profile.non_functional_requirements)) {
+        profile.non_functional_requirements.forEach((req) => {
+          const span = document.createElement("span");
+          span.className = "chip";
+          span.textContent = req;
+          chips.appendChild(span);
+        });
+      }
+
+      const bars = el("service-bars");
+      clearChildren(bars);
+      const maxCost = Math.max(...Object.values(analysis.service_costs), 1);
+      Object.entries(analysis.service_costs).forEach(([svc, cost]) => {
+        const isHigh = Object.prototype.hasOwnProperty.call(analysis.high_cost_services, svc);
+        const row = document.createElement("div");
+        row.className = "bar-row";
+        const head = document.createElement("div");
+        head.className = "bar-head";
+        const left = document.createElement("span");
+        left.textContent = svc + (isHigh ? " [HIGH]" : "");
+        const right = document.createElement("strong");
+        right.textContent = fmtInr(cost);
+        head.append(left, right);
+
+        const track = document.createElement("div");
+        track.className = "bar-track";
+        const fill = document.createElement("div");
+        fill.className = "bar-fill" + (isHigh ? " high" : "");
+        fill.style.width = Math.max(4, Math.round((cost / maxCost) * 100)) + "%";
+        track.appendChild(fill);
+        row.append(head, track);
+        bars.appendChild(row);
+      });
+
+      const recs = report.recommendations || [];
+      el("rec-heading").textContent = "Optimization Recommendations (" + recs.length + ")";
+      const recList = el("recommendations-list");
+      clearChildren(recList);
+      recs.forEach((rec, idx) => {
+        const card = document.createElement("div");
+        card.className = "rec-card";
+
+        const top = document.createElement("div");
+        top.className = "rec-top";
+        const title = document.createElement("h3");
+        title.className = "rec-title";
+        title.textContent = (idx + 1) + ". " + rec.title;
+        const pill = document.createElement("span");
+        pill.className = "badge badge-pill";
+        pill.textContent = rec.service + " | " + rec.recommendation_type;
+        top.append(title, pill);
+
+        const desc = document.createElement("p");
+        desc.style.margin = "8px 0";
+        desc.textContent = rec.description;
+
+        const meta = document.createElement("div");
+        meta.className = "rec-meta";
+        [
+          "Current: " + fmtInr(rec.current_cost),
+          "Est. Savings: " + fmtInr(rec.potential_savings),
+          "Effort: " + rec.implementation_effort,
+          "Risk: " + rec.risk_level,
+          "Providers: " + (rec.cloud_providers || []).join(", ")
+        ].forEach((txt) => {
+          const item = document.createElement("span");
+          item.textContent = txt;
+          meta.appendChild(item);
+        });
+
+        const ul = document.createElement("ul");
+        (rec.steps || []).forEach((step) => {
+          const li = document.createElement("li");
+          li.textContent = step;
+          ul.appendChild(li);
+        });
+
+        card.append(top, desc, meta, ul);
+        recList.appendChild(card);
+      });
+
+      el("disclaimer").textContent = summary.savings_disclaimer || "Potential savings are estimates, not guaranteed reductions.";
+
+      el("billing-heading").textContent = "Synthetic Billing Records (" + billing.length + ")";
+      const tbody = el("billing-body");
+      clearChildren(tbody);
+      billing.forEach((row) => {
+        const tr = document.createElement("tr");
+        [
+          row.month,
+          row.service,
+          row.resource_id,
+          row.region,
+          row.usage_quantity + " " + row.unit,
+          fmtInr(row.cost_inr),
+          row.desc
+        ].forEach((cellVal) => {
+          const td = document.createElement("td");
+          td.textContent = String(cellVal);
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function loadInitialState() {
+      try {
+        const res = await fetch("/api/state");
+        const data = await res.json();
+        renderState(data);
+        if (data.report) {
+          setBusy(false, "Loaded saved analysis for " + data.report.project_name + ".");
+        }
+      } catch (err) {
+        setBusy(false, "Failed to load saved state.", true);
+      }
+    }
+
+    el("run-btn").addEventListener("click", async () => {
+      const description = el("description").value.trim();
+      const cloud_provider = el("provider").value;
+      if (!description) {
+        setBusy(false, "Please enter a project description first.", true);
+        return;
+      }
+
+      setBusy(true, "Running LLM profile extraction, synthetic billing, and cost analysis...");
+      try {
+        const res = await fetch("/api/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ description, cloud_provider })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          setBusy(false, data.error || "Analysis failed.", true);
+          return;
+        }
+        renderState(data);
+        setBusy(false, "Analysis complete for " + data.report.project_name + ".");
+      } catch (err) {
+        setBusy(false, "Request failed: " + err.message, true);
+      }
+    });
+
+    loadInitialState();
+  </script>
+</body>
+</html>
