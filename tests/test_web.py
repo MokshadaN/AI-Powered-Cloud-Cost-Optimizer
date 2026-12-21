@@ -89,7 +89,9 @@ def test_web_ui_and_full_pipeline_endpoints(tmp_path: Path) -> None:
     status, body, ctype, _ = dispatch_request("GET", "/", paths=paths, client=client)
     assert status == HTTPStatus.OK
     assert "text/html" in ctype
-    assert "AI Cloud Cost Optimizer" in body.decode("utf-8")
+    html_text = body.decode("utf-8")
+    assert "AI Cloud Cost Optimizer" in html_text
+    assert "clearDisplayedResults" in html_text
 
     status, body, _, _ = dispatch_request("GET", "/api/state", paths=paths, client=client)
     assert status == HTTPStatus.OK

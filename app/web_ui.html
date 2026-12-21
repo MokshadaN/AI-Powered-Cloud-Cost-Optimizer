@@ -453,6 +453,23 @@
       });
     }
 
+    function clearDisplayedResults(badgeText = "Ready") {
+      el("results").classList.add("hidden");
+      setExportEnabled(false);
+      const badge = el("budget-badge");
+      badge.textContent = badgeText;
+      badge.className = "badge badge-pill";
+      ["kpi-cost", "kpi-budget", "kpi-variance", "kpi-savings"].forEach((id) => {
+        el(id).textContent = "-";
+      });
+      el("profile-summary").textContent = "";
+      clearChildren(el("profile-chips"));
+      clearChildren(el("service-bars"));
+      clearChildren(el("recommendations-list"));
+      el("disclaimer").textContent = "";
+      clearChildren(el("billing-body"));
+    }
+
     async function loadInitialState() {
       try {
         const res = await fetch("/api/state");
@@ -469,7 +486,11 @@
     el("run-btn").addEventListener("click", async () => {
       const description = el("description").value.trim();
       const cloud_provider = el("provider").value;
+      clearDisplayedResults("Analyzing...");
       if (!description) {
+        const badge = el("budget-badge");
+        badge.textContent = "Error";
+        badge.className = "badge badge-over";
         setBusy(false, "Please enter a project description first.", true);
         return;
       }
@@ -483,12 +504,18 @@
         });
         const data = await res.json();
         if (!res.ok) {
+          const badge = el("budget-badge");
+          badge.textContent = "Error";
+          badge.className = "badge badge-over";
           setBusy(false, data.error || "Analysis failed.", true);
           return;
         }
         renderState(data);
         setBusy(false, "Analysis complete for " + data.report.project_name + ".");
       } catch (err) {
+        const badge = el("budget-badge");
+        badge.textContent = "Error";
+        badge.className = "badge badge-over";
         setBusy(false, "Request failed: " + err.message, true);
       }
     });
